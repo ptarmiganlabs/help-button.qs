@@ -1,8 +1,16 @@
+# --no-install: a hook never fetches a package. npx takes a hook's input, which is no
+# terminal, as a yes, so without it a commit from a worktree without node_modules would
+# download whatever lint-staged the registry served that day. Now it fails and names
+# the missing package: run `npm ci` in that worktree.
 npx --no-install lint-staged
 
+# Secret scan of what is staged. gitleaks is a standalone binary (brew install gitleaks),
+# not an npm dependency, so it cannot be guaranteed on every clone: warn rather than
+# block when it is missing. The gitleaks job in .github/workflows/gitleaks.yaml scans
+# every pull request's commits again, as a required check, and is the gate that holds.
 if command -v gitleaks >/dev/null 2>&1; then
-  gitleaks protect -v --staged
+  gitleaks git --pre-commit --staged --redact --verbose
 else
   echo "WARNING: gitleaks is not installed. Skipping secret scanning."
-  echo "Please install gitleaks to enable secret scanning."
+  echo "Install it with 'brew install gitleaks' to catch secrets before they are committed."
 fi
