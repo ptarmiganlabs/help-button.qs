@@ -68,6 +68,14 @@ describe('the pre-commit hook', () => {
     });
 });
 
+describe('installing the hooks', () => {
+    test('`npm install` runs husky, without the `install` husky 9 deprecated', () => {
+        // `husky install` still works in husky 9 but prints a deprecation notice, and a release
+        // that drops it would leave every new clone without the hooks, silently.
+        expect(JSON.parse(read('package.json')).scripts.prepare).toBe('husky');
+    });
+});
+
 describe('no hook fetches a package', () => {
     const huskyDir = join(REPO_ROOT, '.husky');
     const hooks = readdirSync(huskyDir).filter((name) => statSync(join(huskyDir, name)).isFile());
