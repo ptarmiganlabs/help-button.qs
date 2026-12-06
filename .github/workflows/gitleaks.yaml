@@ -1,0 +1,92 @@
+name: gitleaks
+
+# Secret scan of the commits each pull request adds.
+#
+# .husky/pre-commit runs the same scan at commit time, but only on a machine where
+# gitleaks is installed: elsewhere it skips itself with a warning, and
+# `git commit --no-verify` skips it outright. This job is where a missing scan is a
+# failed check rather than a line of output, so it is a required check in the
+# repository's ruleset. House rule: plabs-house-rules, rules/git/hooks.md.
+#
+# It scans the pull request's own commits, from the merge base with the base branch
+# to the head, not the whole history: a finding here is always something this pull
+# request brought in. Taken from audit.qs's .github/workflows/_verify.yaml.
+#
+# No concurrency group: a required check that one change can start twice would cancel
+# itself, and a cancelled run can block the merge. This one takes seconds.
+
+on:
+    pull_request:
+
+permissions: {}
+
+env:
+    GITLEAKS_VERSION: 8.30.1
+    # SHA-256 of gitleaks_8.30.1_linux_x64.tar.gz, from the release's published
+    # checksums.txt. The version alone is not enough: a release asset can be replaced
+    # under an existing tag, and this job runs the binary it downloads. Bump both
+    # values together.
+    GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+
+jobs:
+    gitleaks:
+        # The job name is the required status check: the ruleset on main requires
+        # "gitleaks" by this exact string. Renaming it detaches the required check,
+        # which then never reports and blocks every pull request.
+        name: gitleaks
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        permissions:
+            contents: read
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  # Full history, so the merge base with the base branch is present.
+                  fetch-depth: 0
+                  # Nothing here pushes, so the token is not left in .git/config.
+                  persist-credentials: false
+
+            # Download to disk and check the digest BEFORE extracting. Piping curl into
+            # tar would run whatever bytes the release served, unchecked.
+            - name: Install gitleaks
+              run: |
+                  set -euo pipefail
+                  ARCHIVE="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+                  curl -sSfL --retry 3 \
+                      "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${ARCHIVE}" \
+                      -o "${RUNNER_TEMP}/${ARCHIVE}"
+                  echo "${GITLEAKS_SHA256}  ${RUNNER_TEMP}/${ARCHIVE}" | sha256sum --check --status || {
+                      echo "::error::gitleaks archive failed checksum verification, refusing to run it."
+                      echo "expected ${GITLEAKS_SHA256}"
+                      echo "actual   $(sha256sum "${RUNNER_TEMP}/${ARCHIVE}" | cut -d' ' -f1)"
+                      exit 1
+                  }
+                  tar -xzf "${RUNNER_TEMP}/${ARCHIVE}" -C "${RUNNER_TEMP}" gitleaks
+
+            - name: Scan the pull request's commits for secrets
+              env:
+                  BASE_REF: ${{ github.base_ref }}
+                  HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+              run: |
+                  set -euo pipefail
+                  # The merge base comes from the base branch as fetched now, not from
+                  # the base SHA recorded when the pull request was opened, which a
+                  # long-open pull request can leave unreachable from any ref.
+                  BASE="$(git merge-base "origin/${BASE_REF}" "${HEAD_SHA}")" || {
+                      echo "::error::no merge base between origin/${BASE_REF} and ${HEAD_SHA}, nothing to scan against."
+                      exit 1
+                  }
+                  COUNT="$(git rev-list --count "${BASE}..${HEAD_SHA}")"
+                  # A range that holds no commit would pass having scanned nothing.
+                  if [ "${COUNT}" -eq 0 ]; then
+                      echo "::error::the range ${BASE}..${HEAD_SHA} holds no commit, refusing to pass on an empty scan."
+                      exit 1
+                  fi
+                  echo "Scanning ${COUNT} commit(s): ${BASE}..${HEAD_SHA}"
+                  # --diff-merges=first-parent: git log -p shows no diff for a merge
+                  # commit by default, so a secret added while resolving a conflict
+                  # would go unseen. .gitleaks.toml, where there is one, is read from
+                  # the repository root.
+                  "${RUNNER_TEMP}/gitleaks" git --no-banner --redact --verbose \
+                      --log-opts="--diff-merges=first-parent ${BASE}..${HEAD_SHA}" .
