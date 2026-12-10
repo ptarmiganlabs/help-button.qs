@@ -1,5 +1,46 @@
 # Changelog
 
+## [3.3.0](https://github.com/ptarmiganlabs/help-button.qs/compare/helpbutton-qs-v3.2.1...helpbutton-qs-v3.3.0) (2026-12-10)
+
+
+### Features
+
+* allow 2 048 characters of tooltip hover content ([4edd286](https://github.com/ptarmiganlabs/help-button.qs/commit/4edd28622ca380e3999c2f497de117a912b96c4a))
+* help find a tooltip's target with a highlight button and object IDs ([1ba6c88](https://github.com/ptarmiganlabs/help-button.qs/commit/1ba6c8864c4c487599a0b2b0dda51b5927a5f5d5))
+
+
+### Bug Fixes
+
+* keep the hover tooltip's scrollbar visible while text overflows ([3cf4a8b](https://github.com/ptarmiganlabs/help-button.qs/commit/3cf4a8bc20297785a365edc9630d55a534c3fd0e))
+* tidy up highlights and keep object-ID badges in step with the sheet ([ba4f14b](https://github.com/ptarmiganlabs/help-button.qs/commit/ba4f14b982e8d1d21abc8bd122b5f12ef73986fc))
+
+
+### Miscellaneous
+
+* **deps-dev:** bump @cyclonedx/cyclonedx-npm from 6.0.1 to 7.0.1 ([10d1829](https://github.com/ptarmiganlabs/help-button.qs/commit/10d182943bd2ffa3f1393ccf0ff15ef931a55aef))
+* **deps-dev:** bump cross-spawn from 7.0.6 to 7.1.2 ([d54d49e](https://github.com/ptarmiganlabs/help-button.qs/commit/d54d49e86f5c0c261de8e6af2a744a8774df3453))
+* **deps-dev:** bump jsdom from 30.1.3 to 31.0.1 ([7e85bbb](https://github.com/ptarmiganlabs/help-button.qs/commit/7e85bbbabae3d6ce14fe8659181acc0172421c5e))
+* **deps-dev:** bump prettier from 3.9.10 to 3.10.2 ([64cbcd8](https://github.com/ptarmiganlabs/help-button.qs/commit/64cbcd8b1b2c6cded97a046e1382bd781835daa9))
+* **deps-dev:** bump terser from 5.51.2 to 5.51.4 ([fc88cfa](https://github.com/ptarmiganlabs/help-button.qs/commit/fc88cfaee4169fdd5943189b00881c0792917c2d))
+* **deps:** bump astral-sh/setup-uv from 10.3.3 to 10.4.2 ([3fbd870](https://github.com/ptarmiganlabs/help-button.qs/commit/3fbd870ca116bd3b41a818c8b7be9182670e8751))
+* **deps:** bump dompurify from 3.4.17 to 3.5.1 ([3559463](https://github.com/ptarmiganlabs/help-button.qs/commit/3559463d676bc7246c8463ae8af728498ecff174))
+* **deps:** bump the codeql-action group across 1 directory with 4 updates ([d01dffd](https://github.com/ptarmiganlabs/help-button.qs/commit/d01dffdf2a3e6a2aff61bded85990fa2b3e658fb))
+* drop the GitNexus entries from .prettierignore ([8a9b82c](https://github.com/ptarmiganlabs/help-button.qs/commit/8a9b82cc85d36dd8ef8bb2ab815984cc88963389))
+* expect jsdom 31's escaped &lt; and &gt; in attribute values ([ecbdb40](https://github.com/ptarmiganlabs/help-button.qs/commit/ecbdb40ec2e58533ef79a6c3385e55c49670da2c))
+* hold the secret scan in place ([baa6650](https://github.com/ptarmiganlabs/help-button.qs/commit/baa6650a960dcaa880767d342ee96a4d6c2a6e12))
+* install the git hooks with husky, not the deprecated husky install ([c949390](https://github.com/ptarmiganlabs/help-button.qs/commit/c949390600e28bc9bd8d977c9f90d3bf009b18f3))
+* keep GitNexus out of the checkout, as the house rule asks ([0ca9e12](https://github.com/ptarmiganlabs/help-button.qs/commit/0ca9e12608788d6f7a0554cdd8254639bc7fdfc0))
+* keep the GitNexus index current with git and Claude Code hooks ([be0353e](https://github.com/ptarmiganlabs/help-button.qs/commit/be0353e351ff4b03203bdd0acb5fe7fca3dff796))
+* move the GitNexus skills and agent notes to the 1.6.12 layout ([a90cce4](https://github.com/ptarmiganlabs/help-button.qs/commit/a90cce4ed4e26bb30c27d89a0077a420b29af6de))
+* scan staged changes with gitleaks git ([59fa909](https://github.com/ptarmiganlabs/help-button.qs/commit/59fa909d16882d37582d0a37349b030ea61790fd))
+* use the organisation's default FUNDING.yml ([f996575](https://github.com/ptarmiganlabs/help-button.qs/commit/f996575b5b315c6760d300a5bf93444052264f54))
+
+
+### Documentation
+
+* add sponsor section to README ([b2b2c82](https://github.com/ptarmiganlabs/help-button.qs/commit/b2b2c82842ac46ce645705fa74375b778ee0f195))
+* show the demo GIF under the README header ([e4eb996](https://github.com/ptarmiganlabs/help-button.qs/commit/e4eb996ed1d6d4100211ae28ee98ca06b6ac469c))
+
 ## [3.2.1](https://github.com/ptarmiganlabs/help-button.qs/compare/helpbutton-qs-v3.2.0...helpbutton-qs-v3.2.1) (2026-11-13)
 
 
