@@ -910,6 +910,33 @@
     pointer-events: auto;
 }
 
+/* Keep the hover popup's scrollbar visible whenever its content overflows.
+   macOS overlay scrollbars otherwise show only while scrolling, so nothing
+   would hint at the hidden text. Styling the scrollbar makes Chrome, Edge
+   and Safari draw a permanent one. Mid-grey shows on light and dark hover
+   backgrounds alike. */
+.hbqs-tooltip-hover::-webkit-scrollbar {
+    width: 8px;
+}
+
+.hbqs-tooltip-hover::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.hbqs-tooltip-hover::-webkit-scrollbar-thumb {
+    background: rgba(128, 128, 128, 0.55);
+    border-radius: 4px;
+}
+
+/* Firefox has no ::-webkit-scrollbar. Only Firefox gets the standard
+   properties: in Chrome they would switch off the rules above. */
+@supports (-moz-appearance: none) {
+    .hbqs-tooltip-hover {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(128, 128, 128, 0.55) transparent;
+    }
+}
+
 /* -- Dialog backdrop -- */
 .hbqs-tooltip-dialog-backdrop {
     position: fixed;
