@@ -1,87 +1,81 @@
-<!-- prettier-ignore-start -->
-<!-- gitnexus:start -->
 # GitNexus — Code Intelligence
 
-This project is indexed by GitNexus as **helpbutton.qs** (3543 symbols, 8582 relationships, 308 execution flows).
+This section is written by hand. `.gitnexusrc` sets `indexOnly`, so `gitnexus analyze` writes the
+index and nothing else: no generated block in this file or in `AGENTS.md`, and no skills in
+`.claude/skills/`. The standard GitNexus skills come from `gitnexus setup` on the machine. The same
+section is in `CLAUDE.md` and `AGENTS.md`; change both together. The house rules for GitNexus are in
+`plabs-house-rules`, `rules/agents/gitnexus.md`.
 
-> Index stale? Run `node .gitnexus/run.cjs analyze --index-only` from the project root — it auto-selects an available runner. No `.gitnexus/run.cjs` yet? Bootstrap with `npx`, `bunx`, or `pnpm dlx` — e.g. `bunx gitnexus@latest analyze` (npm 11 npx crash; #1939).
+## Which index is which
+
+- **`helpbutton.qs`** is the main checkout's index, the shared one. It describes the main checkout,
+  which is usually on `main`, and knows nothing a branch added or moved.
+- **`helpbutton.qs--<worktree>`** is a linked worktree's own index (`.claude/worktrees/*`), named
+  after git's name for the worktree, the last part of `git rev-parse --git-dir`. It exists only once
+  it has been built in that worktree.
+
+Pass the index name as `repo` on every MCP call, and as `-r <name>` on every CLI command: many
+indexes are registered on this machine, and GitNexus does not guess. `--repo .` does not work.
+
+## Building and refreshing an index
+
+Use the global `gitnexus` binary, the build the MCP server runs, and always `--index-only --force`.
+`--force` rebuilds the graph in full: in GitNexus 1.6.12 incremental runs damage the database. It
+keeps the embeddings an index already has and computes the new ones.
+
+In the main checkout:
+
+```bash
+gitnexus analyze --index-only --force
+```
+
+In a worktree, before `detect_changes`, or `impact` on code the branch changed:
+
+```bash
+gitnexus analyze --index-only --force --name "helpbutton.qs--$(basename "$(git rev-parse --git-dir)")"
+```
+
+When a worktree is removed, remove its index entry too, or a later worktree of the same name cannot
+register:
+
+```bash
+gitnexus remove --force helpbutton.qs--<worktree>
+```
+
+Nothing re-indexes automatically yet: there are no git hooks or Claude Code hooks for it here. Check
+freshness with `gitnexus status -r <name>` and re-index when it is behind.
 
 ## Always Do
 
-- **MUST run impact before editing.** Use `impact({target: "symbolName", direction: "upstream"})` or `node .gitnexus/run.cjs impact "symbolName" --direction upstream --repo .`; report callers, processes, and risk. Never substitute grep for graph analysis.
-- **MUST analyze graph changes before committing.** Use `detect_changes({scope: "all"})` (MCP) or `node .gitnexus/run.cjs detect-changes --scope all --repo .` (CLI fallback). `partial: true` or `truncated: true` is not a clean check — a zero means unseen, not unaffected; re-run it. For regression review: `detect_changes({scope: "compare", base_ref: "main"})` or `node .gitnexus/run.cjs detect-changes --scope compare --base-ref "main" --repo .`.
-- MUST warn on HIGH/CRITICAL `risk` pre-edit; never use `riskSharedAxes` to waive a HIGH/CRITICAL `risk` warning. Compare File/symbol: MCP File omits axes; Graph-RAG expands File.
-- **MUST treat `risk: UNKNOWN` as unresolved, not as low.** An empty caller set is not evidence the symbol is unused — it can also mean the callers are not resolvable by the index (plain-object property access, dynamic dispatch, cross-language calls). `impact` pairs `UNKNOWN` with a `riskNote` saying so. Confirm with a text search before treating the symbol as safe to change or delete; do not proceed on the strength of a zero.
-- **MUST use `query({search_query: "concept"})` for concepts/flows, `context({name: "symbolName"})` for a named symbol, or `impact` for blast radius, on read-only callers, dependencies, imports, or execution flow.** Graph first; text search only for empty/`UNKNOWN`/literals.
-- For security review, `explain({target: "fileOrSymbol"})` lists taint findings (source→sink flows; needs `analyze --pdg`).
+- **MUST run impact analysis before editing any symbol.** Before modifying a function, class, or
+  method, run `impact({target: "symbolName", direction: "upstream", repo: "<name>"})` and report
+  the blast radius (direct callers, affected processes, risk level) to the user.
+- **MUST run `detect_changes()` before committing**, against the worktree's own index, to verify
+  your changes only affect expected symbols and execution flows.
+- **MUST warn the user** if impact analysis returns HIGH or CRITICAL risk before proceeding with
+  edits.
+- When exploring unfamiliar code, use `query({search_query: "concept"})` to find execution flows
+  instead of grepping.
+- When you need full context on a specific symbol — callers, callees, which execution flows it
+  participates in — use `context({name: "symbolName"})`.
 
 ## Never Do
 
-- NEVER edit a function, class, or method before MCP/CLI impact analysis.
-- NEVER ignore HIGH or CRITICAL risk warnings from impact analysis, and never read `UNKNOWN` as an all-clear — it means the walk could not answer, which is the one verdict that requires confirming by other means.
-- NEVER rename symbols with find-and-replace — use `rename` which understands the call graph.
-- NEVER commit before MCP/CLI graph change analysis.
+- NEVER edit a function, class, or method without first running `impact` on it.
+- NEVER ignore HIGH or CRITICAL risk warnings from impact analysis.
+- NEVER rename symbols with find-and-replace — use `rename`, which understands the call graph.
+- NEVER commit changes without running `detect_changes()` to check affected scope.
+- NEVER run `gitnexus analyze` without `--index-only --force`, or `npx gitnexus`, which fetches
+  whatever version the registry serves.
 
 ## Resources
 
-| Resource | Use for |
-| --- | --- |
-| `gitnexus://repo/helpbutton.qs/context` | Codebase overview, check index freshness |
-| `gitnexus://repo/helpbutton.qs/clusters` | All functional areas |
-| `gitnexus://repo/helpbutton.qs/processes` | All execution flows |
-| `gitnexus://repo/helpbutton.qs/process/{name}` | Step-by-step execution trace |
-
-## CLI
-
-| Task | Read this skill file |
-| --- | --- |
-| Understand architecture / "How does X work?" | `.claude/skills/gitnexus-exploring/SKILL.md` |
-| Blast radius / "What breaks if I change X?" | `.claude/skills/gitnexus-impact-analysis/SKILL.md` |
-| Trace bugs / "Why is X failing?" | `.claude/skills/gitnexus-debugging/SKILL.md` |
-| Rename / extract / split / refactor | `.claude/skills/gitnexus-refactoring/SKILL.md` |
-| Tools, resources, schema reference | `.claude/skills/gitnexus-guide/SKILL.md` |
-| Index, status, clean, wiki CLI commands | `.claude/skills/gitnexus-cli/SKILL.md` |
-| Work in the Ui area (114 symbols) | `.claude/skills/gitnexus-area-ui/SKILL.md` |
-| Work in the Da area (47 symbols) | `.claude/skills/gitnexus-area-da/SKILL.md` |
-| Work in the De area (47 symbols) | `.claude/skills/gitnexus-area-de/SKILL.md` |
-| Work in the En area (47 symbols) | `.claude/skills/gitnexus-area-en/SKILL.md` |
-| Work in the Es area (47 symbols) | `.claude/skills/gitnexus-area-es/SKILL.md` |
-| Work in the Fi area (47 symbols) | `.claude/skills/gitnexus-area-fi/SKILL.md` |
-| Work in the Fr area (47 symbols) | `.claude/skills/gitnexus-area-fr/SKILL.md` |
-| Work in the No area (47 symbols) | `.claude/skills/gitnexus-area-no/SKILL.md` |
-| Work in the Pl area (47 symbols) | `.claude/skills/gitnexus-area-pl/SKILL.md` |
-| Work in the Sv area (47 symbols) | `.claude/skills/gitnexus-area-sv/SKILL.md` |
-| Work in the Util area (36 symbols) | `.claude/skills/gitnexus-area-util/SKILL.md` |
-| Work in the Platform area (19 symbols) | `.claude/skills/gitnexus-area-platform/SKILL.md` |
-| Work in the Demo-server area (17 symbols) | `.claude/skills/gitnexus-area-demo-server/SKILL.md` |
-| Work in the Property-panel area (16 symbols) | `.claude/skills/gitnexus-area-property-panel/SKILL.md` |
-| Work in the Scripts area (13 symbols) | `.claude/skills/gitnexus-area-scripts/SKILL.md` |
-| Work in the I18n area (5 symbols) | `.claude/skills/gitnexus-area-i18n/SKILL.md` |
-| Work in the CreateDefault area (4 symbols) | `.claude/skills/gitnexus-area-createdefault/SKILL.md` |
-
-<!-- gitnexus:end -->
-<!-- prettier-ignore-end -->
-
-## GitNexus in this repository
-
-`gitnexus analyze` rewrites everything between the `gitnexus:start` and `gitnexus:end` markers
-above, so this repository's own GitNexus rules live here, outside them.
-
-- **Always pass `-r helpbutton.qs`** to GitNexus CLI commands, for example
-  `npx gitnexus impact "symbolName" --direction upstream -r helpbutton.qs`, in place of the
-  `--repo .` the block shows. This is a multi-repo workspace, and the worktrees under
-  `.claude/worktrees/` are not registered with GitNexus, so `--repo .` finds no index there.
-- **Rebuild the index with `npx gitnexus analyze --embeddings --skills` from the main checkout.**
-  The repo name comes from `.gitnexusrc`. `--skills` regenerates the
-  `.claude/skills/gitnexus-area-*` skills and their rows in the CLI table above; without it,
-  analyze drops those rows. `--embeddings` keeps semantic search current. The block's
-  `analyze --index-only` refreshes only the graph and leaves the committed files alone.
-- **`node .gitnexus/run.cjs` exists only where an index was built.** Analyze writes it into the
-  gitignored `.gitnexus/` folder of the main checkout. In a worktree or a fresh clone, use
-  `npx gitnexus <command> -r helpbutton.qs` instead.
-- **Don't edit the generated files by hand.** The block above and `.claude/skills/gitnexus-*/` are
-  analyze's output, kept byte for byte: Prettier skips them (the `prettier-ignore` markers around
-  the block, and `.prettierignore`), so a fresh analyze changes nothing but the symbol counts.
+| Resource                                       | Use for                                  |
+| ---------------------------------------------- | ---------------------------------------- |
+| `gitnexus://repo/helpbutton.qs/context`        | Codebase overview, check index freshness |
+| `gitnexus://repo/helpbutton.qs/clusters`       | All functional areas                     |
+| `gitnexus://repo/helpbutton.qs/processes`      | All execution flows                      |
+| `gitnexus://repo/helpbutton.qs/process/{name}` | Step-by-step execution trace             |
 
 ## Pull requests and merging
 
