@@ -409,10 +409,12 @@ export default function tooltipsSection(getObjectList) {
  * Flash an outline over the element a tooltip attaches to, so the app
  * developer can see which object the tooltip's target setting points at.
  *
- * For a Qlik Sense object target, the element is found the same way the
- * tooltip injector finds it. For a CSS selector target, a selector given as
- * an expression is evaluated first. Like the injector, only the first
- * matching element is used; a notice says when more elements match.
+ * The target is resolved the way `resolveTarget()` in the tooltip injector
+ * resolves it: a CSS selector target uses its selector when that is not
+ * empty, after evaluating it if it is an expression; otherwise the tooltip
+ * falls back to its target object, and so does the highlight. Like the
+ * injector, only the first matching element is used; a notice says when
+ * more elements match.
  *
  * @param {object} item - The tooltip item from the property panel (properties, not layout).
  * @param {object} [handler] - The property handler, which carries the `app`.
@@ -422,10 +424,13 @@ export default function tooltipsSection(getObjectList) {
 export async function highlightTooltipTarget(item, handler, args) {
     let elements;
     let what;
+    let selector = '';
+    let source = '';
 
     if (item?.targetType === 'css') {
         const { text, supported } = readStringProperty(item.targetCssSelector);
-        let selector = supported ? text.trim() : '';
+        source = supported ? text.trim() : '';
+        selector = source;
         if (selector && isExpressionText(selector)) {
             const app = [args?.app, handler?.app, extensionState.app].find(
                 (candidate) => typeof candidate?.createSessionObject === 'function'
@@ -434,13 +439,15 @@ export async function highlightTooltipTarget(item, handler, args) {
                 selector = (await evaluateStringExpression(app, selector)).trim();
             } catch (err) {
                 logger.warn('Could not evaluate the CSS selector expression:', err);
-                selector = '';
+                showTargetNotice(`The CSS selector expression “${source}” could not be evaluated.`);
+                return 0;
             }
         }
-        if (!selector) {
-            showTargetNotice('Enter a CSS selector first.');
-            return 0;
-        }
+    }
+
+    // With no CSS selector, the tooltip injector uses the target object.
+    let fallbackNote = '';
+    if (selector) {
         what = `CSS selector “${selector}”`;
         try {
             elements = [...document.querySelectorAll(selector)];
@@ -451,13 +458,27 @@ export async function highlightTooltipTarget(item, handler, args) {
     } else {
         const objectId = item?.targetObjectId;
         if (!objectId) {
-            showTargetNotice('Select a target object first.');
+            if (item?.targetType !== 'css') {
+                showTargetNotice('Select a target object first.');
+            } else if (source) {
+                showTargetNotice(`The CSS selector expression “${source}” evaluates to nothing.`);
+            } else {
+                showTargetNotice('Enter a CSS selector first.');
+            }
             return 0;
         }
         what = `object ${objectId}`;
+        if (item?.targetType === 'css') {
+            fallbackNote = source
+                ? `The CSS selector expression “${source}” evaluates to nothing, so the tooltip goes on its target object ${objectId}, which is highlighted.`
+                : `The CSS selector is empty, so the tooltip goes on its target object ${objectId}, which is highlighted.`;
+        }
         const adapter = getPlatformAdapter();
-        const selector = adapter.getObjectSelector(objectId, extensionState.platform?.codePath);
-        elements = [...document.querySelectorAll(selector)];
+        const objectSelector = adapter.getObjectSelector(
+            objectId,
+            extensionState.platform?.codePath
+        );
+        elements = [...document.querySelectorAll(objectSelector)];
     }
 
     // The tooltip icon goes on the first match only, so that is the one shown.
@@ -471,6 +492,8 @@ export async function highlightTooltipTarget(item, handler, args) {
             `${elements.length} elements match ${what}. The tooltip goes on the first one, which is highlighted.`
         );
     }
+
+    if (count > 0 && fallbackNote) showTargetNotice(fallbackNote);
     return count;
 }
 

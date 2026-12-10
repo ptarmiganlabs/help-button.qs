@@ -64,6 +64,64 @@ describe('highlightElements', () => {
         expect(overlays()).toHaveLength(1);
     });
 
+    it('removes the scroll and resize listeners of a highlight it replaces', () => {
+        const [a] = addObjects('a');
+        const added = vi.spyOn(window, 'addEventListener');
+        const removed = vi.spyOn(window, 'removeEventListener');
+        highlightElements([a]);
+        highlightElements([a]);
+        clearHighlights();
+        const pairs = (spy) =>
+            spy.mock.calls.filter(([type]) => type === 'scroll' || type === 'resize');
+        expect(pairs(added)).toHaveLength(4);
+        expect(pairs(removed)).toHaveLength(4);
+        pairs(added).forEach(([type, fn]) => {
+            expect(removed).toHaveBeenCalledWith(type, fn, ...(type === 'scroll' ? [true] : []));
+        });
+        added.mockRestore();
+        removed.mockRestore();
+    });
+
+    it('scrolls a target cut off by its container into view and cuts the outline to it', () => {
+        const container = document.createElement('div');
+        container.style.overflow = 'auto';
+        container.getBoundingClientRect = () => ({ top: 100, left: 0, bottom: 400, right: 500 });
+        document.body.appendChild(container);
+        const target = document.createElement('div');
+        container.appendChild(target);
+        target.getBoundingClientRect = () => ({
+            top: 50,
+            left: 10,
+            bottom: 150,
+            right: 110,
+            width: 100,
+            height: 100,
+        });
+        target.scrollIntoView = vi.fn();
+
+        highlightElements([target]);
+        expect(target.scrollIntoView).toHaveBeenCalled();
+        const style = overlays()[0].style;
+        expect(style.top).toBe('100px');
+        expect(style.height).toBe('50px');
+        expect(style.display).toBe('');
+    });
+
+    it('does not scroll a target that is wholly visible', () => {
+        const [a] = addObjects('a');
+        a.getBoundingClientRect = () => ({
+            top: 10,
+            left: 10,
+            bottom: 60,
+            right: 60,
+            width: 50,
+            height: 50,
+        });
+        a.scrollIntoView = vi.fn();
+        highlightElements([a]);
+        expect(a.scrollIntoView).not.toHaveBeenCalled();
+    });
+
     it('highlights nothing for elements no longer on the page', () => {
         const [a] = addObjects('a');
         a.remove();
@@ -94,7 +152,14 @@ describe('highlightTooltipTarget', () => {
 
     it('highlights the first element a CSS selector matches, as the tooltip uses', async () => {
         const [a] = addObjects('a', 'b');
-        a.getBoundingClientRect = () => ({ top: 5, left: 6, width: 7, height: 8 });
+        a.getBoundingClientRect = () => ({
+            top: 5,
+            left: 6,
+            bottom: 13,
+            right: 13,
+            width: 7,
+            height: 8,
+        });
         const count = await highlightTooltipTarget({
             targetType: 'css',
             targetCssSelector: '.qv-object',
@@ -120,6 +185,44 @@ describe('highlightTooltipTarget', () => {
         );
         expect(count).toBe(1);
         expect(app.createSessionObject).toHaveBeenCalled();
+    });
+
+    it('says so when a CSS selector expression cannot be evaluated', async () => {
+        const count = await highlightTooltipTarget(
+            { targetType: 'css', targetCssSelector: { qStringExpression: { qExpr: 'bad(' } } },
+            {},
+            {}
+        );
+        expect(count).toBe(0);
+        expect(notice()?.textContent).toMatch(/“=bad\(” could not be evaluated/);
+    });
+
+    it('falls back to the target object when the CSS selector is empty, as the tooltip does', async () => {
+        addObjects('abc');
+        const count = await highlightTooltipTarget({
+            targetType: 'css',
+            targetCssSelector: '',
+            targetObjectId: 'abc',
+        });
+        expect(count).toBe(1);
+        expect(notice()?.textContent).toMatch(/CSS selector is empty.*abc/);
+    });
+
+    it('says so when a CSS selector expression evaluates to nothing', async () => {
+        const app = {
+            createSessionObject: vi.fn(async () => ({
+                id: 'tmp',
+                getLayout: async () => ({ value: '' }),
+            })),
+            destroySessionObject: vi.fn(async () => {}),
+        };
+        const count = await highlightTooltipTarget(
+            { targetType: 'css', targetCssSelector: { qStringExpression: { qExpr: 'vSel' } } },
+            {},
+            { app }
+        );
+        expect(count).toBe(0);
+        expect(notice()?.textContent).toMatch(/“=vSel” evaluates to nothing/);
     });
 
     it('reports an invalid CSS selector instead of throwing', async () => {
@@ -170,7 +273,56 @@ describe('setObjectIdBadges', () => {
         addObjects('abc');
         await settle(500);
         expect(badges()).toEqual(['abc']);
-        // Same number of objects on the page: the list is not fetched again.
+        // Same objects on the page: the list is not fetched again.
         expect(src.listObjects).toHaveBeenCalledTimes(1);
+    });
+
+    it('fetches the list again when an object is swapped for another', async () => {
+        const [el] = addObjects('abc');
+        const src = source(['abc']);
+        setObjectIdBadges('ext-1', true, src);
+        await settle(10);
+
+        src.listObjects.mockImplementation(async () => [{ value: 'xyz', label: 'Title xyz' }]);
+        el.remove();
+        addObjects('xyz');
+        await settle(500);
+        expect(src.listObjects).toHaveBeenCalledTimes(2);
+        expect(badges()).toEqual(['xyz']);
+    });
+
+    it('does not believe an empty list while the page has objects', async () => {
+        addObjects('abc');
+        const src = source(['abc']);
+        src.listObjects.mockImplementationOnce(async () => []);
+        setObjectIdBadges('ext-1', true, src);
+        await settle(10);
+        expect(badges()).toEqual([]);
+
+        await settle(2500);
+        expect(src.listObjects).toHaveBeenCalledTimes(2);
+        expect(badges()).toEqual(['abc']);
+    });
+
+    it('keeps one fetch going while the page changes, instead of starting over', async () => {
+        addObjects('abc');
+        let resolve;
+        const src = source(['abc']);
+        src.listObjects.mockImplementationOnce(
+            () => new Promise((r) => (resolve = () => r([{ value: 'abc', label: 'Title abc' }])))
+        );
+        setObjectIdBadges('ext-1', true, src);
+        await settle(10);
+
+        // Unrelated changes on the page while the fetch is running.
+        for (let i = 0; i < 3; i += 1) {
+            document.body.appendChild(document.createElement('p'));
+            await settle(400);
+        }
+        expect(src.listObjects).toHaveBeenCalledTimes(1);
+
+        resolve();
+        await settle(10);
+        expect(badges()).toEqual(['abc']);
     });
 });

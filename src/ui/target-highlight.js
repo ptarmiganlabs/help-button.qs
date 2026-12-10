@@ -34,25 +34,73 @@ const BADGE_CLASS = 'hbqs-objid-badge';
 /** Class given to an element carrying a badge, so the badge can be positioned. */
 const BADGE_HOST_CLASS = 'hbqs-objid-host';
 
-/** Timers of the highlights currently on screen. */
+/** Timers of the highlights and notices currently on screen. */
 let highlightTimers = [];
+
+/**
+ * Ends the highlight now on screen: removes its overlays and its scroll and
+ * resize listeners. Null when no highlight is on screen.
+ *
+ * @type {Function | null}
+ */
+let endActiveHighlight = null;
 
 /**
  * Remove every highlight overlay and notice now on screen.
  */
 export function clearHighlights() {
+    endActiveHighlight?.();
     highlightTimers.forEach((t) => clearTimeout(t));
     highlightTimers = [];
     document.querySelectorAll(`.${HIGHLIGHT_CLASS}, .${NOTICE_CLASS}`).forEach((el) => el.remove());
 }
 
 /**
+ * The ancestors of an element that clip it: those whose overflow is not
+ * `visible`, such as the sheet's scroll area.
+ *
+ * @param {Element} el - The element.
+ * @returns {Element[]} The clipping ancestors, nearest first.
+ */
+function clippingAncestors(el) {
+    const result = [];
+    for (let node = el.parentElement; node && node !== document.body; node = node.parentElement) {
+        const style = getComputedStyle(node);
+        if ([style.overflow, style.overflowX, style.overflowY].some((v) => v && v !== 'visible')) {
+            result.push(node);
+        }
+    }
+    return result;
+}
+
+/**
+ * The part of the window in which an element can be seen: the window,
+ * cut down by every ancestor that clips the element.
+ *
+ * @param {Element[]} clippers - The element's clipping ancestors.
+ * @returns {{ top: number, left: number, bottom: number, right: number }} The visible area.
+ */
+function visibleArea(clippers) {
+    const area = { top: 0, left: 0, bottom: window.innerHeight, right: window.innerWidth };
+    clippers.forEach((node) => {
+        const r = node.getBoundingClientRect();
+        area.top = Math.max(area.top, r.top);
+        area.left = Math.max(area.left, r.left);
+        area.bottom = Math.min(area.bottom, r.bottom);
+        area.right = Math.min(area.right, r.right);
+    });
+    return area;
+}
+
+/**
  * Flash an outline over each of the given elements.
  *
- * The first element is scrolled into view when it is off screen. The
- * overlays follow their element while the page scrolls or resizes, and
- * remove themselves after a few seconds. A new call replaces any highlight
- * still on screen.
+ * The first element is scrolled into view when it is not wholly visible in
+ * the window and in the containers that clip it, such as the sheet's scroll
+ * area. Each outline is cut to the area where its element can be seen, so it
+ * is never drawn over Qlik's toolbar or property panel. The overlays follow
+ * their element while the page scrolls or resizes, and remove themselves
+ * after a few seconds. A new call replaces any highlight still on screen.
  *
  * @param {Element[]} elements - Elements to highlight.
  * @returns {number} How many elements were highlighted.
@@ -62,34 +110,41 @@ export function highlightElements(elements) {
     const targets = (elements || []).filter((el) => el && el.isConnected);
     if (targets.length === 0) return 0;
 
-    const first = targets[0];
-    const rect = first.getBoundingClientRect();
-    const offScreen =
-        rect.bottom < 0 ||
-        rect.right < 0 ||
-        rect.top > window.innerHeight ||
-        rect.left > window.innerWidth;
-    if (offScreen && typeof first.scrollIntoView === 'function') {
-        first.scrollIntoView({ block: 'center', inline: 'center' });
-    }
-
     const overlays = targets.map((target) => {
         const overlay = document.createElement('div');
         overlay.className = HIGHLIGHT_CLASS;
         overlay.setAttribute('aria-hidden', 'true');
         document.body.appendChild(overlay);
-        return { overlay, target };
+        return { overlay, target, clippers: clippingAncestors(target) };
     });
+
+    const first = overlays[0];
+    const rect = first.target.getBoundingClientRect();
+    const area = visibleArea(first.clippers);
+    const fullyVisible =
+        rect.top >= area.top &&
+        rect.left >= area.left &&
+        rect.bottom <= area.bottom &&
+        rect.right <= area.right;
+    if (!fullyVisible && typeof first.target.scrollIntoView === 'function') {
+        first.target.scrollIntoView({ block: 'center', inline: 'nearest' });
+    }
 
     let frame = null;
     const place = () => {
         frame = null;
-        overlays.forEach(({ overlay, target }) => {
+        overlays.forEach(({ overlay, target, clippers }) => {
             const r = target.getBoundingClientRect();
-            overlay.style.top = `${r.top}px`;
-            overlay.style.left = `${r.left}px`;
-            overlay.style.width = `${r.width}px`;
-            overlay.style.height = `${r.height}px`;
+            const a = visibleArea(clippers);
+            const top = Math.max(r.top, a.top);
+            const left = Math.max(r.left, a.left);
+            const width = Math.min(r.right, a.right) - left;
+            const height = Math.min(r.bottom, a.bottom) - top;
+            overlay.style.display = width > 0 && height > 0 ? '' : 'none';
+            overlay.style.top = `${top}px`;
+            overlay.style.left = `${left}px`;
+            overlay.style.width = `${Math.max(width, 0)}px`;
+            overlay.style.height = `${Math.max(height, 0)}px`;
         });
     };
     const schedule = () => {
@@ -99,14 +154,16 @@ export function highlightElements(elements) {
     window.addEventListener('scroll', schedule, true);
     window.addEventListener('resize', schedule);
 
-    highlightTimers.push(
-        setTimeout(() => {
-            window.removeEventListener('scroll', schedule, true);
-            window.removeEventListener('resize', schedule);
-            if (frame !== null) cancelAnimationFrame(frame);
-            overlays.forEach(({ overlay }) => overlay.remove());
-        }, HIGHLIGHT_DURATION_MS)
-    );
+    const end = () => {
+        window.removeEventListener('scroll', schedule, true);
+        window.removeEventListener('resize', schedule);
+        if (frame !== null) cancelAnimationFrame(frame);
+        frame = null;
+        overlays.forEach(({ overlay }) => overlay.remove());
+        if (endActiveHighlight === end) endActiveHighlight = null;
+    };
+    endActiveHighlight = end;
+    highlightTimers.push(setTimeout(end, HIGHLIGHT_DURATION_MS));
 
     return targets.length;
 }
@@ -150,11 +207,31 @@ let badgeTimer = null;
 /** Sheet objects found the last time, as `{ value, label }` entries. */
 let knownObjects = [];
 
-/** Number of `.qv-object` elements on the page when the list was last fetched. */
-let knownObjectCount = -1;
+/**
+ * The page's object key (see `pageObjectKey()`) when the object list was
+ * last fetched. Null forces a fetch.
+ *
+ * @type {string | null}
+ */
+let knownKey = null;
 
-/** Counts refreshes, so an older one that finishes late is ignored. */
-let refreshSeq = 0;
+/**
+ * The object-list fetch most recently started, as `{ key, promise }`.
+ * Refreshes that find the same page key wait for it instead of starting
+ * another, and a fetch that is no longer the latest is ignored when it ends.
+ *
+ * @type {{ key: string, promise: Promise<Array<{ value: string, label: string }>> } | null}
+ */
+let latestFetch = null;
+
+/** How many times in a row the object list came back empty although the page has objects. */
+let emptyRetries = 0;
+
+/** How many times an empty object list is fetched again before it is believed. */
+const MAX_EMPTY_RETRIES = 3;
+
+/** Class of the HelpButton.qs object's own element, which never gets a badge. */
+const OWN_OBJECT_CLASS = 'qv-object-helpbutton-qs';
 
 /**
  * Turn the object-ID badges on or off for one extension object.
@@ -195,7 +272,9 @@ export function setObjectIdBadges(ownerId, enabled, source) {
         badgeObserver.observe(document.body, { childList: true, subtree: true });
     }
 
-    knownObjectCount = -1;
+    knownKey = null;
+    latestFetch = null;
+    emptyRetries = 0;
     scheduleBadgeRefresh(0);
 }
 
@@ -210,8 +289,9 @@ function stopBadges() {
     clearTimeout(badgeTimer);
     badgeTimer = null;
     knownObjects = [];
-    knownObjectCount = -1;
-    refreshSeq += 1;
+    knownKey = null;
+    latestFetch = null;
+    emptyRetries = 0;
     removeBadges();
 }
 
@@ -239,8 +319,26 @@ function scheduleBadgeRefresh(delay = 300) {
 }
 
 /**
- * Fetch the sheet's objects when the page's set of objects has changed, then
- * make sure each object's element carries its badge.
+ * A key for the set of objects on the page: every `qv-object-…` class of
+ * every `.qv-object` element, sorted. Qlik gives each object element a
+ * `qv-object-<id>` class, so the key changes whenever an object comes or
+ * goes, even when another takes its place.
+ *
+ * @returns {string} The key.
+ */
+function pageObjectKey() {
+    const tokens = new Set();
+    document.querySelectorAll('.qv-object').forEach((el) => {
+        el.classList.forEach((c) => {
+            if (c.startsWith('qv-object-')) tokens.add(c);
+        });
+    });
+    return [...tokens].sort().join(' ');
+}
+
+/**
+ * Fetch the sheet's objects when the set of objects on the page has changed,
+ * then make sure each object's element carries its badge.
  *
  * @returns {Promise<void>}
  */
@@ -248,18 +346,35 @@ async function refreshBadges() {
     const owner = badgeOwners.values().next().value;
     if (!owner) return;
 
-    const seq = ++refreshSeq;
-    const objectCount = document.querySelectorAll('.qv-object').length;
-    if (objectCount !== knownObjectCount) {
+    const key = pageObjectKey();
+    if (key !== knownKey) {
+        if (!latestFetch || latestFetch.key !== key) {
+            latestFetch = { key, promise: owner.listObjects() };
+        }
+        const run = latestFetch;
+        let objects;
         try {
-            const objects = await owner.listObjects();
-            if (seq !== refreshSeq) return;
-            knownObjects = objects;
-            knownObjectCount = objectCount;
+            objects = await run.promise;
         } catch (err) {
+            if (run === latestFetch) latestFetch = null;
             logger.warn('Could not list sheet objects for ID badges:', err);
             return;
         }
+        // A newer fetch, or turning the badges off, replaced this one.
+        if (run !== latestFetch) return;
+        latestFetch = null;
+
+        // getObjectList() answers an engine error with an empty list. When the
+        // page does have objects, fetch again a few times before believing it.
+        const pageHasObjects = document.querySelector(`.qv-object:not(.${OWN_OBJECT_CLASS})`);
+        if (objects.length === 0 && pageHasObjects && emptyRetries < MAX_EMPTY_RETRIES) {
+            emptyRetries += 1;
+            scheduleBadgeRefresh(1000 * 2 ** emptyRetries);
+            return;
+        }
+        emptyRetries = 0;
+        knownObjects = objects;
+        knownKey = run.key;
     }
 
     // Keep the observer from reacting to our own changes.
