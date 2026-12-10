@@ -359,7 +359,7 @@ The content is passed through DOMPurify before rendering, which strips dangerous
 
 > **Tip:** Use the **Security → Allowed URI prefixes** property (see below) to restrict which domains are permitted to embed content.
 
-The hover popup appears below the icon (or above if there isn't enough space) and stays visible while the cursor is over it.
+The hover popup appears below the icon (or above if there isn't enough space) and stays visible while the cursor is over it. Long content scrolls inside the popup, which is at most 400 px tall (less on a short window), so it never runs off the screen. Its scrollbar stays visible while there is more text to scroll to.
 
 ---
 
@@ -552,7 +552,7 @@ All translatable string overrides (button labels, dialog strings, placeholder te
 | Label          | string   | 128 chars    |
 | CSS selector   | string   | 512 chars    |
 | Icon size      | number   | 1 – 80 px    |
-| Hover content  | textarea | 256 chars    |
+| Hover content  | textarea | 2 048 chars  |
 | Dialog title   | string   | 128 chars    |
 | Dialog content | textarea | 16 384 chars |
 

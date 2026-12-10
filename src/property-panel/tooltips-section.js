@@ -17,6 +17,16 @@ import {
 } from '../util/string-expression';
 
 /**
+ * Maximum number of characters typed into a tooltip's hover content. Room
+ * for a formatted paragraph or a short list; longer help belongs in the
+ * click dialog. The hover popup scrolls when its content is taller than it.
+ */
+export const HOVER_CONTENT_MAX_LENGTH = 2048;
+
+/** Maximum number of characters typed into a tooltip's click-dialog content. */
+export const DIALOG_CONTENT_MAX_LENGTH = 16384;
+
+/**
  * Build the Tooltips property-panel section definition.
  *
  * @param {Function} getObjectList - Async function for populating the object dropdown.
@@ -268,7 +278,7 @@ export default function tooltipsSection(getObjectList) {
                                         expression: 'optional',
                                         rows: 4,
                                         defaultValue: '',
-                                        maxlength: 256,
+                                        maxlength: HOVER_CONTENT_MAX_LENGTH,
                                     },
                                     editHoverContentBtn: {
                                         label: 'Edit in Markdown editor',
@@ -279,7 +289,7 @@ export default function tooltipsSection(getObjectList) {
                                                 args,
                                                 property: 'hoverContent',
                                                 title: 'Edit Tooltip Text',
-                                                maxLength: 256,
+                                                maxLength: HOVER_CONTENT_MAX_LENGTH,
                                             });
                                         },
                                     },
@@ -325,7 +335,7 @@ export default function tooltipsSection(getObjectList) {
                                         expression: 'optional',
                                         rows: 6,
                                         defaultValue: '',
-                                        maxlength: 16384,
+                                        maxlength: DIALOG_CONTENT_MAX_LENGTH,
                                         show: (item) => item.dialogEnabled !== false,
                                     },
                                     editDialogContentBtn: {
@@ -338,7 +348,7 @@ export default function tooltipsSection(getObjectList) {
                                                 args,
                                                 property: 'dialogContent',
                                                 title: 'Edit Dialog Content',
-                                                maxLength: 16384,
+                                                maxLength: DIALOG_CONTENT_MAX_LENGTH,
                                             });
                                         },
                                     },
