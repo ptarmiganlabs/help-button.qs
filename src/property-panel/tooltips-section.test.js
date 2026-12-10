@@ -9,7 +9,10 @@ vi.mock('../util/logger', () => ({
 
 import { closeMarkdownEditorDialog } from '../ui/markdown-editor-dialog.js';
 import { extensionState } from '../util/extension-state.js';
-import tooltipsSection from './tooltips-section.js';
+import tooltipsSection, {
+    DIALOG_CONTENT_MAX_LENGTH,
+    HOVER_CONTENT_MAX_LENGTH,
+} from './tooltips-section.js';
 
 const EXPR = "='**' & Name & '**'";
 
@@ -73,6 +76,27 @@ afterEach(() => {
     closeMarkdownEditorDialog();
     extensionState.model = null;
     extensionState.app = null;
+});
+
+describe('Content length limits', () => {
+    const items = tooltipsSection(async () => []).items.tooltips.items;
+
+    it('allows 2 048 characters of hover content, in the field and the editor', async () => {
+        expect(HOVER_CONTENT_MAX_LENGTH).toBe(2048);
+        expect(items.hoverSettings.items.hoverMain.items.hoverContent.maxlength).toBe(2048);
+
+        const tooltip = { cId: 't1', hoverContent: 'Text' };
+        const { model, app } = fakes(tooltip);
+        await buttons().hover.action(structuredClone(tooltip), undefined, { model, app });
+        expect(editor().textarea.maxLength).toBe(2048);
+    });
+
+    it('keeps 16 384 characters of dialog content', () => {
+        expect(items.dialogSettings.items.dialogMain.items.dialogContent.maxlength).toBe(
+            DIALOG_CONTENT_MAX_LENGTH
+        );
+        expect(DIALOG_CONTENT_MAX_LENGTH).toBe(16384);
+    });
 });
 
 describe('Edit in Markdown editor', () => {

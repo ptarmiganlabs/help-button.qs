@@ -432,9 +432,9 @@ flowchart TD
 
 ### Hover Content
 
-| Property panel label              | Ref            | Type     | Default | Shown when | Notes                                                                                                                                                                                                 |
-| --------------------------------- | -------------- | -------- | ------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tooltip text (Markdown supported) | `hoverContent` | Textarea | `""`    | Always     | Markdown. Supports expressions: text that starts with `=` is evaluated, and its result is shown as Markdown. Max 256 chars. The adjacent **Edit in Markdown editor** button edits this same property. |
+| Property panel label              | Ref            | Type     | Default | Shown when | Notes                                                                                                                                                                                                   |
+| --------------------------------- | -------------- | -------- | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tooltip text (Markdown supported) | `hoverContent` | Textarea | `""`    | Always     | Markdown. Supports expressions: text that starts with `=` is evaluated, and its result is shown as Markdown. Max 2 048 chars. The adjacent **Edit in Markdown editor** button edits this same property. |
 
 ### Click Dialog
 

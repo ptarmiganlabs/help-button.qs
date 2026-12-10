@@ -100,33 +100,42 @@ export function hideHover() {
 /**
  * Position the popup below or above the icon depending on viewport space.
  *
+ * The popup goes on the side with more room. If its content is taller than
+ * that side, the popup's height is capped to the room there, and its content
+ * scrolls (the stylesheet sets `overflow-y: auto`). It never extends past the
+ * window, so no part of the content is out of reach.
+ *
  * @param {HTMLElement} popup - The hover popup element.
  * @param {HTMLElement} iconEl - The trigger icon element.
  */
-function positionPopup(popup, iconEl) {
+export function positionPopup(popup, iconEl) {
     const iconRect = iconEl.getBoundingClientRect();
     const gap = 8;
+    const margin = 8;
 
     // Temporarily make visible to measure
     popup.style.visibility = 'hidden';
     popup.style.display = 'block';
     const popupRect = popup.getBoundingClientRect();
 
-    const spaceBelow = window.innerHeight - iconRect.bottom;
-    const spaceAbove = iconRect.top;
+    const roomBelow = Math.max(0, window.innerHeight - iconRect.bottom - gap - margin);
+    const roomAbove = Math.max(0, iconRect.top - gap - margin);
 
     let top;
-    if (spaceBelow >= popupRect.height + gap || spaceBelow >= spaceAbove) {
+    if (popupRect.height <= roomBelow || roomBelow >= roomAbove) {
         // Show below
+        if (popupRect.height > roomBelow) popup.style.maxHeight = `${roomBelow}px`;
         top = iconRect.bottom + gap;
     } else {
         // Show above
-        top = iconRect.top - popupRect.height - gap;
+        const height = Math.min(popupRect.height, roomAbove);
+        if (popupRect.height > roomAbove) popup.style.maxHeight = `${roomAbove}px`;
+        top = iconRect.top - height - gap;
     }
 
     // Horizontal: center on icon, but clamp to viewport
     let left = iconRect.left + iconRect.width / 2 - popupRect.width / 2;
-    left = Math.max(8, Math.min(left, window.innerWidth - popupRect.width - 8));
+    left = Math.max(margin, Math.min(left, window.innerWidth - popupRect.width - margin));
 
     popup.style.top = `${top}px`;
     popup.style.left = `${left}px`;
