@@ -23,6 +23,8 @@ import definition from './object-properties';
 import { detectPlatform, getPlatformAdapter } from './platform/index';
 import { registerHelpConfig, unregisterHelpConfig } from './ui/toolbar-injector';
 import { registerTooltips, unregisterTooltips } from './ui/tooltip-injector';
+import { setObjectIdBadges } from './ui/target-highlight';
+import getObjectList from './property-panel/object-list';
 import { makeSvg } from './ui/icons';
 import { fetchTemplateContext } from './util/template-fields';
 import { resolveText, setForceLocale } from './i18n/index';
@@ -118,6 +120,7 @@ export default function supernova(galaxy) {
 
                         setPlatform(detectedPlatform);
                         setAdapter(detectedAdapter);
+                        extensionState.platform = detectedPlatform;
 
                         // Start fetching template context (fire-and-forget)
                         fetchTemplateContext(detectedPlatform.type);
@@ -136,6 +139,19 @@ export default function supernova(galaxy) {
                     cancelled = true;
                 };
             }, []);
+
+            // Object-ID badges: an authoring aid, so only while the sheet is edited.
+            const showObjectIds = isEditMode && layout.tooltipShowObjectIds === true;
+            useEffect(() => {
+                if (!platform || !adapter || !app) return;
+                const ownerId = layout.qInfo.qId;
+                setObjectIdBadges(ownerId, showObjectIds, {
+                    listObjects: () => getObjectList(null, { app }),
+                    getSelector: (objectId) =>
+                        adapter.getObjectSelector(objectId, platform.codePath),
+                });
+                return () => setObjectIdBadges(ownerId, false);
+            }, [platform, adapter, app, showObjectIds, layout.qInfo.qId]);
 
             // Main render effect — injects toolbar button or shows edit placeholder
             useEffect(() => {

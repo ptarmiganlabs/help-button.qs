@@ -458,7 +458,14 @@ const getObjectList = async (_data, handler) => {
 };
 ```
 
-This function is passed as `options: getObjectList` on the `targetObjectId` property definition, which tells the Qlik property panel to call it asynchronously when the dropdown is opened.
+This function is passed as `options: getObjectList` on the `targetObjectId` property definition, which tells the Qlik property panel to call it asynchronously when the dropdown is opened. When the root property `tooltipShowObjectIds` is true, each label starts with `<objectId> · `, so the ID stays visible when the narrow panel cuts the label off.
+
+### Authoring aids
+
+`ui/target-highlight.js` holds two helpers for finding a tooltip's target while editing:
+
+- `highlightElements(elements)` draws a fixed-position, pulsing overlay over each element and removes it after about 2.6 seconds. It never changes the target's own styles, and it is cut to the area where the target can be seen, so it is never drawn over Qlik's toolbar or property panel. Replacing or clearing a highlight removes its scroll and resize listeners. The **Highlight target on sheet** button calls it through `highlightTooltipTarget()` in `property-panel/tooltips-section.js`, which resolves the target the way `resolveTarget()` in the injector does: the first element matching the CSS selector when there is one, and otherwise the first element matching the target object's selector.
+- `setObjectIdBadges(ownerId, enabled, source)` adds an ID badge to each sheet object's element. The supernova component calls it from an effect that runs only in edit mode with `tooltipShowObjectIds` on. Several extension objects can ask for badges; they stay while any of them does. A debounced `MutationObserver` puts badges back after Qlik re-renders an object, and the object list is fetched again only when the set of `qv-object-<id>` classes on the page changes. Refreshes that start while a fetch is running wait for it rather than starting another, and an empty list on a page that has objects is fetched again a few times, since `getObjectList()` answers an engine error with an empty list.
 
 ---
 

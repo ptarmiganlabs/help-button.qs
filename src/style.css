@@ -1634,3 +1634,88 @@
     background: #e5e7eb;
     border-color: #9ca3af;
 }
+
+/* ===================================================================
+ * Tooltip authoring aids: target highlight and object-ID badges
+ * =================================================================== */
+
+/* Outline flashed over a tooltip's target from the property panel */
+.hbqs-target-highlight {
+    position: fixed;
+    z-index: 10060;
+    pointer-events: none;
+    box-sizing: border-box;
+    border: 3px solid #f59e0b;
+    border-radius: 4px;
+    background: rgba(245, 158, 11, 0.15);
+    animation: hbqs-target-pulse 0.65s ease-in-out 4;
+}
+
+@keyframes hbqs-target-pulse {
+    0%,
+    100% {
+        opacity: 1;
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.6);
+    }
+    50% {
+        opacity: 0.35;
+        box-shadow: 0 0 0 8px rgba(245, 158, 11, 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hbqs-target-highlight {
+        animation: none;
+    }
+}
+
+/* Notice shown when the highlight has nothing to show */
+.hbqs-target-notice {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10061;
+    max-width: min(480px, calc(100vw - 32px));
+    padding: 10px 16px;
+    border-radius: 6px;
+    background: #1f2937;
+    color: #ffffff;
+    font:
+        13px/1.4 -apple-system,
+        BlinkMacSystemFont,
+        'Segoe UI',
+        Roboto,
+        sans-serif;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    pointer-events: none;
+}
+
+/* Element carrying an object-ID badge, when it had no position of its own */
+.hbqs-objid-host {
+    position: relative;
+}
+
+/* Object ID shown on each sheet object while editing. Bottom-left, where it
+   is least likely to hide the object's title or Qlik's own hover menu. */
+.hbqs-objid-badge {
+    position: absolute;
+    bottom: 2px;
+    left: 2px;
+    z-index: 1000;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: rgba(17, 24, 39, 0.85);
+    color: #fde68a;
+    font:
+        600 11px/1.5 ui-monospace,
+        SFMono-Regular,
+        Menlo,
+        Consolas,
+        monospace;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    user-select: all;
+    pointer-events: auto;
+    cursor: text;
+}

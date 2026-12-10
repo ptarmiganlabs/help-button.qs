@@ -11,11 +11,14 @@ import logger from '../util/logger';
  * Get the list of objects on the current sheet for dropdown population.
  *
  * @param {object} _data - Current data row (unused).
- * @param {object} handler - Property handler (contains app, properties).
+ * @param {object} handler - Property handler (contains app, properties). When
+ *   `properties.tooltipShowObjectIds` is true, each label starts with the object ID,
+ *   to match the ID badges shown on the sheet.
  * @returns {Promise<Array<{value: string, label: string}>>} List of sheet objects.
  */
 const getObjectList = async (_data, handler) => {
     const { app } = handler;
+    const showIds = handler?.properties?.tooltipShowObjectIds === true;
     logger.debug('Fetching object list for tooltip target dropdown...');
 
     const excludeTypes = [
@@ -110,13 +113,37 @@ const getObjectList = async (_data, handler) => {
                     return item;
                 })
             );
-            return enriched.sort((a, b) => a.label.localeCompare(b.label));
+            return withIds(
+                enriched.sort((a, b) => a.label.localeCompare(b.label)),
+                showIds
+            );
         }
-        return items;
+        return withIds(items, showIds);
     } catch (err) {
         logger.error('Failed to get object list:', err);
         return [];
     }
 };
+
+/**
+ * Put the object ID in front of each label, when asked to.
+ *
+ * The ID goes first because the property panel is narrow and cuts long
+ * labels off at the end. The order of the entries is kept, so the list stays
+ * sorted by title. Labels built from the ID alone already show it, so they
+ * are left as they are.
+ *
+ * @param {Array<{value: string, label: string}>} items - Dropdown entries.
+ * @param {boolean} showIds - Whether to add the IDs.
+ * @returns {Array<{value: string, label: string}>} The entries.
+ */
+function withIds(items, showIds) {
+    if (!showIds) return items;
+    return items.map((item) =>
+        item.label.startsWith(item.value)
+            ? item
+            : { value: item.value, label: `${item.value} · ${item.label}` }
+    );
+}
 
 export default getObjectList;

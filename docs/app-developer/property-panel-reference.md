@@ -378,15 +378,20 @@ For more detail on runtime behaviour, see [Menu Items — Sense App Developer Gu
 | -------------------- | ---------- | ----- | ----------- | ---------- | -------------------------------------------------------------------------------------------------- |
 | Tooltip Items        | `tooltips` | Array | Empty array | Always     | Supports add, remove, move, and duplicate. Item title is taken from each tooltip's `tooltipLabel`. |
 
+| Property panel label | Ref                    | Type   | Default | Shown when | Notes                                                                                                                                                                  |
+| -------------------- | ---------------------- | ------ | ------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Show object IDs      | `tooltipShowObjectIds` | Switch | `false` | Always     | Authoring aid. In edit mode, shows each sheet object's ID in its bottom-left corner and starts each **Target object** entry with the ID. Never shown in analysis mode. |
+
 ### Common properties for each `tooltips[]` item
 
-| Property panel label | Ref                 | Type     | Default       | Shown when           | Notes                                                          |
-| -------------------- | ------------------- | -------- | ------------- | -------------------- | -------------------------------------------------------------- |
-| Label (display name) | `tooltipLabel`      | String   | `New tooltip` | Always               | Supports expressions. Max 128 chars.                           |
-| Target type          | `targetType`        | Dropdown | `object`      | Always               | Options: `object` (Qlik Sense object) or `css` (CSS selector). |
-| Target object        | `targetObjectId`    | Dropdown | `""`          | `targetType !== css` | Populated dynamically from objects on the current sheet.       |
-| CSS selector         | `targetCssSelector` | String   | `""`          | `targetType = css`   | Supports expressions. Max 512 chars.                           |
-| Show condition       | `showCondition`     | String   | `""`          | Always               | Supports expressions. Empty means visible.                     |
+| Property panel label      | Ref                 | Type     | Default       | Shown when           | Notes                                                                    |
+| ------------------------- | ------------------- | -------- | ------------- | -------------------- | ------------------------------------------------------------------------ |
+| Label (display name)      | `tooltipLabel`      | String   | `New tooltip` | Always               | Supports expressions. Max 128 chars.                                     |
+| Target type               | `targetType`        | Dropdown | `object`      | Always               | Options: `object` (Qlik Sense object) or `css` (CSS selector).           |
+| Target object             | `targetObjectId`    | Dropdown | `""`          | `targetType !== css` | Populated dynamically from objects on the current sheet.                 |
+| CSS selector              | `targetCssSelector` | String   | `""`          | `targetType = css`   | Supports expressions. Max 512 chars.                                     |
+| Highlight target on sheet | —                   | Button   | —             | Always               | Flashes an outline over the element the tooltip attaches to. Not stored. |
+| Show condition            | `showCondition`     | String   | `""`          | Always               | Supports expressions. Empty means visible.                               |
 
 ### When tooltip-specific fields appear
 

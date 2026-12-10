@@ -13,6 +13,7 @@ This guide covers everything a Qlik Sense app developer needs to configure toolt
     - [Overview](#overview)
     - [Adding a Tooltip](#adding-a-tooltip)
     - [Targeting a Qlik Sense Object](#targeting-a-qlik-sense-object)
+        - [Finding the Right Object](#finding-the-right-object)
     - [Targeting a CSS Selector](#targeting-a-css-selector)
         - [Limitations](#limitations)
     - [Finding CSS Selectors in Qlik Sense](#finding-css-selectors-in-qlik-sense)
@@ -93,6 +94,13 @@ The dropdown is dynamically populated from the Qlik Engine API and includes:
 Simply select the object you want to attach the tooltip to. The tooltip icon will be positioned on that object's DOM container.
 
 > **Note:** If you add new objects to the sheet after opening the property panel, close and re-open the panel to refresh the dropdown.
+
+### Finding the Right Object
+
+A sheet often holds several objects with the same title and type, such as a row of `Filter pane (filterpane)` entries. Two aids in the property panel help tell them apart:
+
+- **Highlight target on sheet** — a button below the target setting of each tooltip. It flashes an outline over the element the tooltip will attach to, scrolling it into view if needed. It works for both target types: for a CSS selector it shows the first matching element, which is the one that gets the icon, and says when more elements match. If nothing matches, for example because the object sits in a container tab that is not showing, a short notice says so.
+- **Show object IDs** — a switch at the top of the **Tooltips** section. While it is on and the sheet is in edit mode, each object shows its ID in its bottom-left corner, and the **Target object** dropdown starts each entry with the ID (`aBcDeF · Filter pane (filterpane)`). The badges never appear in analysis mode, so app users do not see them even if the switch is left on. Turn it off when done to keep the dropdown short.
 
 ---
 
