@@ -237,10 +237,10 @@ describe('video titles with special characters', () => {
 
     // The title must come out as the same sanitized HTML as before code spans
     // were taken out first.  The expected HTML is what jsdom writes, which
-    // was the same on main before #224.  jsdom writes < and > in an attribute
-    // as they are, while newer browsers write &lt; and &gt;.  So if a jsdom
-    // update changes that, update these strings: the parsed title, checked
-    // below, must stay the same.
+    // was the same on main before #224.  Since jsdom 31, jsdom writes < and >
+    // in an attribute as &lt; and &gt;, as current browsers do; jsdom 30 and
+    // earlier wrote them as they are.  If a jsdom update changes that again,
+    // update these strings: the parsed title, checked below, must stay the same.
     it.each([
         [
             'a YouTube',
@@ -248,7 +248,7 @@ describe('video titles with special characters', () => {
             'iframe',
             '<div class="hbqs-video-wrapper">' +
                 '<iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ"' +
-                ' title="Rock &amp; &quot;Roll&quot; <x> it\'s" frameborder="0"' +
+                ' title="Rock &amp; &quot;Roll&quot; &lt;x&gt; it\'s" frameborder="0"' +
                 ' allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"' +
                 ' allowfullscreen=""></iframe></div>',
         ],
@@ -258,7 +258,7 @@ describe('video titles with special characters', () => {
             'video',
             '<div class="hbqs-video-wrapper hbqs-video-wrapper--native">' +
                 '<video controls="" preload="metadata"' +
-                ' title="Rock &amp; &quot;Roll&quot; <x> it\'s">' +
+                ' title="Rock &amp; &quot;Roll&quot; &lt;x&gt; it\'s">' +
                 '<source src="https://example.com/demo.mp4"></video></div>',
         ],
     ])('escapes & " \' < > in %s title', (_, url, tag, expected) => {
