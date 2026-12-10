@@ -27,7 +27,7 @@ At the start of each session, read:
 - This repo is indexed in GitNexus as `helpbutton.qs` (the main checkout). A linked worktree has its own index, `helpbutton.qs--<worktree>`, once it has been built there. The section "GitNexus — Code Intelligence" in `AGENTS.md` and `CLAUDE.md` has the details.
 - Prefer GitNexus MCP tools when they are exposed in the current chat. If they are unavailable, use the global `gitnexus` CLI, not `npx gitnexus`.
 - Always name the index: `repo` on MCP calls, `-r <name>` on CLI commands. `--repo .` does not work.
-- Check freshness with `gitnexus status -r helpbutton.qs`. Re-index only with `gitnexus analyze --index-only --force` (add `--name helpbutton.qs--<worktree>` in a worktree). `.gitnexusrc` sets `indexOnly`, so analyze writes nothing into the repository.
+- Git hooks and Claude Code hooks keep the index current. Check freshness with `npm run gitnexus:status`, and re-index only with `npm run gitnexus:index`, which in a worktree builds the worktree's own index under its own name. `.gitnexusrc` sets `indexOnly`, so analyze writes nothing into the repository. `docs/gitnexus.md` explains the set-up.
 - Before modifying a function, class, or method, run upstream impact analysis with `gitnexus impact -r <name> <symbolName>` and report the blast radius to the user. Warn before editing if the risk is HIGH or CRITICAL.
 - If a symbol is ambiguous, inspect it with `gitnexus context -r <name> <symbolName> -f src/path/file.js`.
 - For unfamiliar flows, query the graph before broad grepping: `gitnexus query -r <name> "concept or behavior"`.

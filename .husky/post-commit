@@ -1,0 +1,3 @@
+# Runs after every commit — the most frequent way the working tree changes.
+# Without it the index goes stale the moment you commit.
+exec "$(dirname "$0")/gitnexus-reindex.sh"
