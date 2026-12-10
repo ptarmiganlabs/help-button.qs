@@ -157,3 +157,6 @@ helpbutton-qs-v*
 bundle-analysis.html
 docs-local/
 README.pdf
+
+# GitNexus index: the full text of every indexed file. Never committed.
+.gitnexus/

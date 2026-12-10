@@ -1,27 +1,72 @@
-<!-- gitnexus:start -->
-
 # GitNexus — Code Intelligence
 
-This project is indexed by GitNexus as **helpbutton.qs** (3511 symbols, 5466 relationships, 198 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.
+This section is written by hand. `.gitnexusrc` sets `indexOnly`, so `gitnexus analyze` writes the
+index and nothing else: no generated block in this file or in `AGENTS.md`, and no skills in
+`.claude/skills/`. The standard GitNexus skills come from `gitnexus setup` on the machine. The same
+section is in `CLAUDE.md` and `AGENTS.md`; change both together. The house rules for GitNexus are in
+`plabs-house-rules`, `rules/agents/gitnexus.md`.
 
-> In this multi-repo workspace, always include `-r helpbutton.qs` on GitNexus CLI commands.
->
-> Start by checking index freshness with `npx gitnexus status -r helpbutton.qs`. If any GitNexus tool warns the index is stale, run `npx gitnexus analyze --embeddings --skills` from the main checkout (the repo name comes from `.gitnexusrc`; without `--skills` the analyze deletes the generated area-skills table) first.
+## Which index is which
+
+- **`helpbutton.qs`** is the main checkout's index, the shared one. It describes the main checkout,
+  which is usually on `main`, and knows nothing a branch added or moved.
+- **`helpbutton.qs--<worktree>`** is a linked worktree's own index (`.claude/worktrees/*`), named
+  after git's name for the worktree, the last part of `git rev-parse --git-dir`. It exists only once
+  it has been built in that worktree.
+
+Pass the index name as `repo` on every MCP call, and as `-r <name>` on every CLI command: many
+indexes are registered on this machine, and GitNexus does not guess. `--repo .` does not work.
+
+## Building and refreshing an index
+
+Use the global `gitnexus` binary, the build the MCP server runs, and always `--index-only --force`.
+`--force` rebuilds the graph in full: in GitNexus 1.6.12 incremental runs damage the database. It
+keeps the embeddings an index already has and computes the new ones.
+
+In the main checkout:
+
+```bash
+gitnexus analyze --index-only --force
+```
+
+In a worktree, before `detect_changes`, or `impact` on code the branch changed:
+
+```bash
+gitnexus analyze --index-only --force --name "helpbutton.qs--$(basename "$(git rev-parse --git-dir)")"
+```
+
+When a worktree is removed, remove its index entry too, or a later worktree of the same name cannot
+register:
+
+```bash
+gitnexus remove --force helpbutton.qs--<worktree>
+```
+
+Nothing re-indexes automatically yet: there are no git hooks or Claude Code hooks for it here. Check
+freshness with `gitnexus status -r <name>` and re-index when it is behind.
 
 ## Always Do
 
-- **MUST run impact analysis before editing any symbol.** Before modifying a function, class, or method, run `gitnexus_impact({target: "symbolName", direction: "upstream"})` and report the blast radius (direct callers, affected processes, risk level) to the user.
-- **MUST run `gitnexus_detect_changes()` before committing** to verify your changes only affect expected symbols and execution flows.
-- **MUST warn the user** if impact analysis returns HIGH or CRITICAL risk before proceeding with edits.
-- When exploring unfamiliar code, use `gitnexus_query({query: "concept"})` to find execution flows instead of grepping. It returns process-grouped results ranked by relevance.
-- When you need full context on a specific symbol — callers, callees, which execution flows it participates in — use `gitnexus_context({name: "symbolName"})`.
+- **MUST run impact analysis before editing any symbol.** Before modifying a function, class, or
+  method, run `impact({target: "symbolName", direction: "upstream", repo: "<name>"})` and report
+  the blast radius (direct callers, affected processes, risk level) to the user.
+- **MUST run `detect_changes()` before committing**, against the worktree's own index, to verify
+  your changes only affect expected symbols and execution flows.
+- **MUST warn the user** if impact analysis returns HIGH or CRITICAL risk before proceeding with
+  edits.
+- When exploring unfamiliar code, use `query({search_query: "concept"})` to find execution flows
+  instead of grepping.
+- When you need full context on a specific symbol — callers, callees, which execution flows it
+  participates in — use `context({name: "symbolName"})`.
 
 ## Never Do
 
-- NEVER edit a function, class, or method without first running `gitnexus_impact` on it.
+- NEVER edit a function, class, or method without first running `impact` on it.
 - NEVER ignore HIGH or CRITICAL risk warnings from impact analysis.
-- NEVER rename symbols with find-and-replace — use `gitnexus_rename` which understands the call graph.
-- NEVER commit changes without running `gitnexus_detect_changes()` to check affected scope.
+- NEVER rename symbols with find-and-replace — use `rename`, which understands the call graph.
+- NEVER commit changes without running `detect_changes()` to check affected scope.
+- NEVER run `gitnexus analyze` without `--index-only --force`, or `npx gitnexus`, which fetches
+  whatever version the registry serves.
 
 ## Resources
 
@@ -31,36 +76,6 @@ This project is indexed by GitNexus as **helpbutton.qs** (3511 symbols, 5466 rel
 | `gitnexus://repo/helpbutton.qs/clusters`       | All functional areas                     |
 | `gitnexus://repo/helpbutton.qs/processes`      | All execution flows                      |
 | `gitnexus://repo/helpbutton.qs/process/{name}` | Step-by-step execution trace             |
-
-## CLI
-
-| Task                                         | Read this skill file                                        |
-| -------------------------------------------- | ----------------------------------------------------------- |
-| Understand architecture / "How does X work?" | `.claude/skills/gitnexus/gitnexus-exploring/SKILL.md`       |
-| Blast radius / "What breaks if I change X?"  | `.claude/skills/gitnexus/gitnexus-impact-analysis/SKILL.md` |
-| Trace bugs / "Why is X failing?"             | `.claude/skills/gitnexus/gitnexus-debugging/SKILL.md`       |
-| Rename / extract / split / refactor          | `.claude/skills/gitnexus/gitnexus-refactoring/SKILL.md`     |
-| Tools, resources, schema reference           | `.claude/skills/gitnexus/gitnexus-guide/SKILL.md`           |
-| Index, status, clean, wiki CLI commands      | `.claude/skills/gitnexus/gitnexus-cli/SKILL.md`             |
-| Work in the Ui area (95 symbols)             | `.claude/skills/generated/ui/SKILL.md`                      |
-| Work in the Da area (43 symbols)             | `.claude/skills/generated/da/SKILL.md`                      |
-| Work in the De area (43 symbols)             | `.claude/skills/generated/de/SKILL.md`                      |
-| Work in the En area (43 symbols)             | `.claude/skills/generated/en/SKILL.md`                      |
-| Work in the Es area (43 symbols)             | `.claude/skills/generated/es/SKILL.md`                      |
-| Work in the Fi area (43 symbols)             | `.claude/skills/generated/fi/SKILL.md`                      |
-| Work in the Fr area (43 symbols)             | `.claude/skills/generated/fr/SKILL.md`                      |
-| Work in the No area (43 symbols)             | `.claude/skills/generated/no/SKILL.md`                      |
-| Work in the Pl area (43 symbols)             | `.claude/skills/generated/pl/SKILL.md`                      |
-| Work in the Sv area (43 symbols)             | `.claude/skills/generated/sv/SKILL.md`                      |
-| Work in the Util area (38 symbols)           | `.claude/skills/generated/util/SKILL.md`                    |
-| Work in the Platform area (19 symbols)       | `.claude/skills/generated/platform/SKILL.md`                |
-| Work in the Demo-server area (17 symbols)    | `.claude/skills/generated/demo-server/SKILL.md`             |
-| Work in the Scripts area (10 symbols)        | `.claude/skills/generated/scripts/SKILL.md`                 |
-| Work in the Property-panel area (8 symbols)  | `.claude/skills/generated/property-panel/SKILL.md`          |
-| Work in the I18n area (5 symbols)            | `.claude/skills/generated/i18n/SKILL.md`                    |
-| Work in the CreateDefault area (4 symbols)   | `.claude/skills/generated/createdefault/SKILL.md`           |
-
-<!-- gitnexus:end -->
 
 ## Pull requests and merging
 

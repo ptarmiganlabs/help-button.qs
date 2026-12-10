@@ -1,3 +1,4 @@
 {
-  "name": "helpbutton.qs"
+    "name": "helpbutton.qs",
+    "indexOnly": true
 }
