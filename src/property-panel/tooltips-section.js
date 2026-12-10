@@ -7,6 +7,8 @@
 import { toPickerObj } from '../util/color';
 import { ICON_NAMES } from '../ui/icons';
 import { openMarkdownEditorDialog } from '../ui/markdown-editor-dialog';
+import { highlightElements, showTargetNotice } from '../ui/target-highlight';
+import { getPlatformAdapter } from '../platform/index';
 import { extensionState } from '../util/extension-state';
 import logger from '../util/logger';
 import {
@@ -40,6 +42,22 @@ export default function tooltipsSection(getObjectList) {
             tooltipsInfo: {
                 component: 'text',
                 label: 'Attach tooltip icons to chart objects or CSS selectors. Hover shows content; click opens a detail dialog.',
+            },
+            tooltipShowObjectIds: {
+                ref: 'tooltipShowObjectIds',
+                label: 'Show object IDs',
+                type: 'boolean',
+                component: 'switch',
+                defaultValue: false,
+                options: [
+                    { value: true, label: 'On' },
+                    { value: false, label: 'Off' },
+                ],
+            },
+            tooltipShowObjectIdsInfo: {
+                component: 'text',
+                label: 'While the sheet is edited, each object shows its ID in its bottom-left corner, and the Target object list starts each entry with the ID. Never shown to app users.',
+                show: (data) => data?.tooltipShowObjectIds === true,
             },
             tooltips: {
                 ref: 'tooltips',
@@ -88,6 +106,13 @@ export default function tooltipsSection(getObjectList) {
                         defaultValue: '',
                         maxlength: 512,
                         show: (item) => item.targetType === 'css',
+                    },
+                    highlightTargetBtn: {
+                        label: 'Highlight target on sheet',
+                        component: 'button',
+                        async action(item, handler, args) {
+                            await highlightTooltipTarget(item, handler, args);
+                        },
                     },
                     showCondition: {
                         ref: 'showCondition',
@@ -374,6 +399,79 @@ export default function tooltipsSection(getObjectList) {
             },
         },
     };
+}
+
+// ---------------------------------------------------------------------------
+// Helper — highlight a tooltip's target on the sheet
+// ---------------------------------------------------------------------------
+
+/**
+ * Flash an outline over the element a tooltip attaches to, so the app
+ * developer can see which object the tooltip's target setting points at.
+ *
+ * For a Qlik Sense object target, the element is found the same way the
+ * tooltip injector finds it. For a CSS selector target, a selector given as
+ * an expression is evaluated first. Like the injector, only the first
+ * matching element is used; a notice says when more elements match.
+ *
+ * @param {object} item - The tooltip item from the property panel (properties, not layout).
+ * @param {object} [handler] - The property handler, which carries the `app`.
+ * @param {object} [args] - The property panel's arguments (carry `app` in the Qlik Sense client).
+ * @returns {Promise<number>} How many elements were highlighted.
+ */
+export async function highlightTooltipTarget(item, handler, args) {
+    let elements;
+    let what;
+
+    if (item?.targetType === 'css') {
+        const { text, supported } = readStringProperty(item.targetCssSelector);
+        let selector = supported ? text.trim() : '';
+        if (selector && isExpressionText(selector)) {
+            const app = [args?.app, handler?.app, extensionState.app].find(
+                (candidate) => typeof candidate?.createSessionObject === 'function'
+            );
+            try {
+                selector = (await evaluateStringExpression(app, selector)).trim();
+            } catch (err) {
+                logger.warn('Could not evaluate the CSS selector expression:', err);
+                selector = '';
+            }
+        }
+        if (!selector) {
+            showTargetNotice('Enter a CSS selector first.');
+            return 0;
+        }
+        what = `CSS selector “${selector}”`;
+        try {
+            elements = [...document.querySelectorAll(selector)];
+        } catch {
+            showTargetNotice(`“${selector}” is not a valid CSS selector.`);
+            return 0;
+        }
+    } else {
+        const objectId = item?.targetObjectId;
+        if (!objectId) {
+            showTargetNotice('Select a target object first.');
+            return 0;
+        }
+        what = `object ${objectId}`;
+        const adapter = getPlatformAdapter();
+        const selector = adapter.getObjectSelector(objectId, extensionState.platform?.codePath);
+        elements = [...document.querySelectorAll(selector)];
+    }
+
+    // The tooltip icon goes on the first match only, so that is the one shown.
+    const count = highlightElements(elements.slice(0, 1));
+    if (count === 0) {
+        showTargetNotice(
+            `Nothing on this sheet matches ${what}. It may be on another sheet or in a container tab that is not showing.`
+        );
+    } else if (elements.length > 1) {
+        showTargetNotice(
+            `${elements.length} elements match ${what}. The tooltip goes on the first one, which is highlighted.`
+        );
+    }
+    return count;
 }
 
 // ---------------------------------------------------------------------------

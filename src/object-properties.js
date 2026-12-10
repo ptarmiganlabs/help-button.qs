@@ -208,6 +208,8 @@ export default {
     menuItemMergeMode: DEFAULT_MENU_ITEM_MERGE_MODE,
 
     // -- Tooltips (icon-on-object with hover + click dialog) --
+    // Authoring aid: show sheet object IDs while editing (never in analysis mode).
+    tooltipShowObjectIds: false,
     tooltips: [
         {
             tooltipLabel: 'Sheet title',
