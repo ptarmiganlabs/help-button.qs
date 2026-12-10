@@ -27,7 +27,8 @@ At the start of each session, read:
 - This repo is indexed in GitNexus as `helpbutton.qs`.
 - Prefer GitNexus MCP tools when they are exposed in the current chat. If they are unavailable, use the GitNexus CLI.
 - In this multi-repo workspace, always include `-r helpbutton.qs` on GitNexus CLI commands.
-- Start by checking index freshness with `npx gitnexus status -r helpbutton.qs`. If the index is stale, rebuild it with `npx gitnexus analyze --embeddings --skills` from the main checkout (the repo name comes from `.gitnexusrc`; without `--skills` the analyze deletes the generated area-skills table) before relying on impact analysis.
+- Start by checking index freshness with `npx gitnexus status -r helpbutton.qs`. If the index is stale, rebuild it with `npx gitnexus analyze --embeddings --skills` from the main checkout (the repo name comes from `.gitnexusrc`; without `--skills` the analyze drops the `.claude/skills/gitnexus-area-*` rows from the skills table) before relying on impact analysis.
+- Pass `-r helpbutton.qs`, not the `--repo .` that the generated GitNexus block in `AGENTS.md` shows: worktrees under `.claude/worktrees/` are not registered with GitNexus, so `--repo .` finds no index there. Leave the generated block and `.claude/skills/gitnexus-*/` as analyze writes them.
 - Before modifying a function, class, or method, run upstream impact analysis with `npx gitnexus impact -r helpbutton.qs <symbolName>` and report the blast radius to the user. Warn before editing if the risk is HIGH or CRITICAL.
 - If a symbol is ambiguous, inspect it with `npx gitnexus context -r helpbutton.qs <symbolName> -f src/path/file.js`.
 - For unfamiliar flows, query the graph before broad grepping: `npx gitnexus query -r helpbutton.qs "concept or behavior"`.

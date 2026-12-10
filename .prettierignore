@@ -6,3 +6,11 @@ CHANGELOG.md
 # Other worktrees of this repo, in the main checkout. They are ignored in
 # .git/info/exclude, which Prettier does not read.
 .claude/worktrees/
+
+# GitNexus writes these skills on every `gitnexus analyze --skills`, in its own
+# style. Formatting them would make the next analyze rewrite them again.
+.claude/skills/gitnexus-*/
+
+# The GitNexus index (gitignored through its own .gitnexus/.gitignore, which
+# Prettier does not read).
+.gitnexus/
