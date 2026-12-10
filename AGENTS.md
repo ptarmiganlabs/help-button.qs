@@ -19,21 +19,23 @@ indexes are registered on this machine, and GitNexus does not guess. `--repo .` 
 
 ## Building and refreshing an index
 
-Use the global `gitnexus` binary, the build the MCP server runs, and always `--index-only --force`.
-`--force` rebuilds the graph in full: in GitNexus 1.6.12 incremental runs damage the database. It
-keeps the embeddings an index already has and computes the new ones.
-
-In the main checkout:
-
-```bash
-gitnexus analyze --index-only --force
-```
-
-In a worktree, before `detect_changes`, or `impact` on code the branch changed:
+Re-index only through the npm scripts, which run `scripts/gitnexus.sh`: the global `gitnexus` (the
+build the MCP server runs) or the pinned version, always with `--index-only --force`. `--force`
+rebuilds the graph in full, because in GitNexus 1.6.12 incremental runs damage the database. A run
+takes about 10–12.5 s here.
 
 ```bash
-gitnexus analyze --index-only --force --name "helpbutton.qs--$(basename "$(git rev-parse --git-dir)")"
+npm run gitnexus:index
 ```
+
+In the main checkout that rebuilds the shared index. In a worktree it builds or updates the
+worktree's own, under its own name; do that before `detect_changes`, or `impact` on code the branch
+changed. `sh scripts/gitnexus.sh name` prints the name of this checkout's index.
+
+The index is kept current for you. The husky hooks after a commit, merge, branch checkout and
+rebase re-index any checkout that already has an index, and a Claude Code hook in `.claude/hooks/`
+re-indexes a stale index when a session starts. Another checks the addressed index against the diff
+before `detect_changes`, `impact` and `context`, and says so when it does not hold it.
 
 When a worktree is removed, remove its index entry too, or a later worktree of the same name cannot
 register:
@@ -42,8 +44,10 @@ register:
 gitnexus remove --force helpbutton.qs--<worktree>
 ```
 
-Nothing re-indexes automatically yet: there are no git hooks or Claude Code hooks for it here. Check
-freshness with `gitnexus status -r <name>` and re-index when it is behind.
+The tests are in the graph: they sit next to the code as `*.test.js`, not in `__tests__`, so
+`impact` lists the test files that call a symbol. Run the whole suite all the same.
+
+`docs/gitnexus.md` explains the set-up file by file.
 
 ## Always Do
 
@@ -65,8 +69,10 @@ freshness with `gitnexus status -r <name>` and re-index when it is behind.
 - NEVER ignore HIGH or CRITICAL risk warnings from impact analysis.
 - NEVER rename symbols with find-and-replace — use `rename`, which understands the call graph.
 - NEVER commit changes without running `detect_changes()` to check affected scope.
-- NEVER run `gitnexus analyze` without `--index-only --force`, or `npx gitnexus`, which fetches
-  whatever version the registry serves.
+- NEVER re-index with a bare `gitnexus analyze` or `npx gitnexus`, which fetches whatever version
+  the registry serves: use `npm run gitnexus:index`.
+- NEVER set `GITNEXUS_EMBEDDING_URL` to another machine, run `gitnexus wiki` with a remote model,
+  or use `gitnexus serve`'s chat or `gitnexus publish`: each sends code off this machine.
 
 ## Resources
 

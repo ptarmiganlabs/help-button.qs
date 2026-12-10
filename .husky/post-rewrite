@@ -1,0 +1,8 @@
+# Runs after history is rewritten — `git rebase` and `git commit --amend`.
+# Git passes the trigger as $1 ("rebase" or "amend"); both change the tree.
+#
+# It is handed on as post-rewrite-$1, because a rebase's closing post-rewrite is
+# the one hook of the whole rebase that re-indexes: gitnexus-reindex.sh skips
+# every other hook while the rebase's state directory exists, the post-commit
+# for each replayed commit included.
+exec "$(dirname "$0")/gitnexus-reindex.sh" "post-rewrite-${1:-}"
