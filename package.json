@@ -71,7 +71,7 @@
         "lint-staged": "^17.6.0",
         "md-to-pdf": "^5.2.4",
         "prettier": "^3.10.2",
-        "vitest": "5.1.0"
+        "vitest": "5.1.2"
     },
     "peerDependencies": {
         "@nebula.js/stardust": ">=5.0.0"
