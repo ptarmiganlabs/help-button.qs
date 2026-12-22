@@ -118,5 +118,6 @@ If `gitleaks` is not installed, the hook prints a warning and continues without 
 
 - **Configure the URI allowlist** in the property panel's Security section if you embed videos or iframes in tooltips, to restrict sources to trusted origins.
 - **Review webhook URLs** before deploying the extension widely — only configure endpoints you control or trust.
+- **Use a webhook token that can only submit reports.** Everyone who can open the app can get the token. See [Who can see the token](./feedback-bug-report-authentication.md#who-can-see-the-token).
 - **Keep the extension updated** to benefit from the latest security patches and dependency updates.
 - **Use Qlik expressions responsibly** — expressions in tooltip content execute with the viewing user's permissions, which is consistent with Qlik's security model but worth considering when designing content.

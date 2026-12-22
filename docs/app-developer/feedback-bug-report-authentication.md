@@ -92,6 +92,41 @@ How it works:
 
 Use this mode when the endpoint expects headers such as `X-API-Key`, `X-Environment`, `X-Tenant`, or similar values that do not fit the bearer-token pattern.
 
+## Who Can See the Token
+
+**Everyone who can open the app can get the bearer token and the custom header values.** The browser sends the webhook request, so Qlik Sense has to give the browser the values it sends. Anyone with some technical knowledge can read them there, for example in the browser's developer tools.
+
+- Nothing in the app hides them. The payload preview shows them as redacted, but the browser still has them.
+- An expression doesn't hide them either: Qlik Sense works out the value and sends the result to the browser.
+- App developers who can edit the sheet also see them in the property panel.
+
+So treat them as something every user of the app has:
+
+- **Use a token that can only submit reports.** It should not be able to read, change or delete anything.
+- **Don't reuse a token from another system,** such as a personal access token, an admin key or a database's service key.
+- **Expect that others may use the address and the token.** Check and limit what the receiver accepts, and make sure that you can replace the token.
+- **If the receiving system only has powerful tokens,** put a small service of your own in between. The extension sends to that service, which keeps the powerful token on the server.
+
+## Allowing the Webhook on Qlik Cloud
+
+Qlik Cloud has a Content Security Policy (CSP), a list of the addresses that a page may connect to. **A webhook on any address outside Qlik Cloud is blocked until a tenant administrator adds it to that list.** The user then sees "Failed to submit bug report. Please try again.", or the same for feedback, and nothing reaches the webhook.
+
+To allow the webhook:
+
+1. In Qlik Cloud, open **Administration > Content Security Policy** and select **Add**.
+2. Enter a **Name**, such as `HelpButton.qs webhook`.
+3. In **Origin**, enter only the host name of the webhook, such as `helpdesk.example.com`, without `https://` and without the path.
+4. Under **Directive**, select **connect-src**.
+5. Select **Add**, and ask users to refresh their browser.
+
+This takes the Tenant Admin role, or a custom role with the Admin CSP permission. The webhook must use `https://`. For more about the list, see [Qlik's help on the Content Security Policy](https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/Admin/mc-administer-content-security-policy.htm).
+
+To check whether the CSP is what stops a report, open the browser's developer console and send one. A blocked request gives an error that names `connect-src`.
+
+A client-managed Qlik Sense site has a CSP only if someone has added one, for example in the virtual proxy's additional response headers or in a reverse proxy. If yours has one, its `connect-src` must allow the webhook too.
+
+The CSP and CORS are two separate checks, and a report has to pass both. The CSP is set in Qlik Sense and says where the page may send. CORS is set at the webhook and says which pages it accepts requests from.
+
 ## Payload Preview and Operational Caveats
 
 When `Show payload` is enabled for a feedback or bug-report item, the payload preview dialog applies the same auth-mode rules that the real request uses.
@@ -100,6 +135,7 @@ When `Show payload` is enabled for a feedback or bug-report item, the payload pr
 - The dialog can open even if the webhook URL is empty. If the endpoint is missing or invalid, the request still fails later when the user tries to send it.
 - There is no built-in retry logic.
 - Cross-origin endpoints must allow the request under normal browser CORS rules.
+- On Qlik Cloud, the tenant's Content Security Policy must allow the endpoint. See [Allowing the Webhook on Qlik Cloud](#allowing-the-webhook-on-qlik-cloud).
 
 ## Choosing the Right Mode
 

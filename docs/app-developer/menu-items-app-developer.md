@@ -353,6 +353,8 @@ Important notes:
 - The implementation does **not** validate that the webhook URL is non-empty before opening the dialog.
 - There is no built-in retry logic.
 - Browser networking rules such as CORS still apply.
+- On Qlik Cloud, a tenant administrator must first [allow the webhook in the Content Security Policy](./feedback-bug-report-authentication.md#allowing-the-webhook-on-qlik-cloud).
+- Everyone who can open the app can get the token and the custom header values. See [Who can see the token](./feedback-bug-report-authentication.md#who-can-see-the-token).
 
 ### Bug report dialog options
 
@@ -497,6 +499,8 @@ The feedback dialog uses the same webhook and authentication model as bug report
 - Custom headers
 
 The webhook URL also supports the same template fields described earlier.
+
+The [important notes for the bug report webhook](#bug-report-webhook-and-authentication) apply here too.
 
 ### Dialog options
 
@@ -748,6 +752,7 @@ Check these:
 - The endpoint accepts browser-originated requests.
 - Authentication headers match what the backend expects.
 - CORS is configured correctly.
+- On Qlik Cloud, the tenant's Content Security Policy [allows the webhook](./feedback-bug-report-authentication.md#allowing-the-webhook-on-qlik-cloud).
 - You did not disable all important payload fields by mistake.
 
 Also note:
