@@ -521,6 +521,8 @@ This project aims to reduce risk with layered controls, but it does **not** clai
 ### Important limitations and operator responsibilities
 
 - App builders can configure webhook URLs and embedded content sources, so administrators should review those settings before deploying the extension widely.
+- The browser sends the bug reports and feedback, so everyone who can open the app can get the webhook's token and custom header values. Use a token that can only submit reports: see [Who can see the token](./docs/app-developer/feedback-bug-report-authentication.md#who-can-see-the-token).
+- Qlik Cloud blocks a webhook until a tenant administrator [allows it in the Content Security Policy](./docs/app-developer/feedback-bug-report-authentication.md#allowing-the-webhook-on-qlik-cloud).
 - If **Allowed URI prefixes** is left empty, embedded `https://` iframe/video sources remain broad by default for backward compatibility.
 - The project still depends on upstream packages and GitHub-hosted services, so keeping dependencies and workflows up to date remains important.
 - If you need a stricter deployment posture, disable unneeded webhook/media features, configure URI allowlists, and review each release artifact before importing it into Qlik Sense.
