@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.3.2](https://github.com/ptarmiganlabs/help-button.qs/compare/helpbutton-qs-v3.3.1...helpbutton-qs-v3.3.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* send one content type when a custom header sets it too ([13648e6](https://github.com/ptarmiganlabs/help-button.qs/commit/13648e6d9ac6037e8629e0584b8e8fce9740e3a5)), closes [#93](https://github.com/ptarmiganlabs/help-button.qs/issues/93)
+
 ## [3.3.1](https://github.com/ptarmiganlabs/help-button.qs/compare/helpbutton-qs-v3.3.0...helpbutton-qs-v3.3.1) (2026-12-22)
 
 
