@@ -6,6 +6,7 @@
  */
 
 import logger from './logger';
+import { currentUserUrl } from './virtual-proxy';
 
 /**
  * Cached template context — populated once by fetchTemplateContext().
@@ -51,7 +52,7 @@ export async function fetchTemplateContext(platformType) {
     }
 
     try {
-        const resp = await fetch('/qps/user?targetUri=' + encodeURIComponent(window.location.href));
+        const resp = await fetch(currentUserUrl());
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const data = await resp.json();
         templateContext.userDirectory = data.userDirectory || '';

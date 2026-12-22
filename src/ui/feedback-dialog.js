@@ -15,6 +15,7 @@ import { escapeHtml, resolveTemplateFields } from '../util/template-fields';
 import { resolveText } from '../i18n/index';
 import logger from '../util/logger';
 import { fetchSenseVersionLabel } from '../util/product-info';
+import { currentUserUrl } from '../util/virtual-proxy';
 import {
     formatTimestamp,
     DEFAULT_DIALOG_FORMAT,
@@ -650,7 +651,7 @@ function getUserInfo(platformType) {
             });
     }
 
-    return fetch('/qps/user?targetUri=' + encodeURIComponent(window.location.href))
+    return fetch(currentUserUrl())
         .then((resp) => {
             if (!resp.ok) throw new Error('User info request failed: ' + resp.status);
             return resp.json();
