@@ -22,6 +22,7 @@ import {
     DEFAULT_PAYLOAD_FORMAT,
 } from '../util/timestamp-formats';
 import { normalizeAuthStrategy } from '../util/auth-strategy';
+import { setJsonContentType } from '../util/request-headers';
 import { createTabbedMarkdownEditor } from './markdown-toolbar';
 import { showPayloadViewer } from './payload-viewer';
 
@@ -398,7 +399,7 @@ export function openFeedbackDialog(config, platformType) {
                     authHeaderValue,
                     customHeaders,
                 });
-                headers['Content-Type'] = 'application/json';
+                setJsonContentType(headers);
                 const resolvedUrl = resolveTemplateFields(webhookUrl);
                 showPayloadViewer(
                     payload,
@@ -479,7 +480,7 @@ export function openFeedbackDialog(config, platformType) {
                     authHeaderValue,
                     customHeaders,
                 });
-                headers['Content-Type'] = 'application/json';
+                setJsonContentType(headers);
 
                 const resolvedUrl = resolveTemplateFields(webhookUrl);
 

@@ -37,7 +37,7 @@ Both dialogs behave the same way at request time:
 - The dialog collects the user's input together with the enabled context fields.
 - The webhook URL is resolved at send time, including any `{{template}}` placeholders.
 - The request body is sent as JSON.
-- `Content-Type: application/json` is always added.
+- `Content-Type: application/json` is always added. It replaces a custom header with that name, in any mix of upper and lower case.
 - The selected auth mode only changes the outgoing headers. It does not change the payload structure.
 - The request is sent from the browser with `fetch()`, so normal browser networking rules still apply.
 
@@ -87,7 +87,7 @@ How it works:
 - The property panel shows a `Custom headers` array.
 - Each row becomes one outgoing header when both `name` and `value` are non-empty.
 - Both header names and values support expressions.
-- The configured pairs are forwarded as entered.
+- The configured pairs are forwarded as entered, except `Content-Type`, which is always `application/json`.
 - If the same header name is configured more than once, the later value overwrites the earlier one in the constructed headers object.
 
 Use this mode when the endpoint expects headers such as `X-API-Key`, `X-Environment`, `X-Tenant`, or similar values that do not fit the bearer-token pattern.
