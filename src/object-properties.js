@@ -10,6 +10,7 @@
 
 import { toPickerObj } from './util/color';
 import { DEFAULT_MENU_ITEM_MERGE_MODE } from './util/menu-item-merge';
+import { DEFAULT_PAYLOAD_STRUCTURE } from './util/payload-structure';
 import { DEFAULT_DIALOG_FORMAT, DEFAULT_PAYLOAD_FORMAT } from './util/timestamp-formats';
 
 // ---------------------------------------------------------------------------
@@ -83,6 +84,7 @@ function createDefaultBugReport() {
         descriptionMaxLength: 1000,
         dialogTimestampFormat: DEFAULT_DIALOG_FORMAT,
         payloadTimestampFormat: DEFAULT_PAYLOAD_FORMAT,
+        payloadStructure: DEFAULT_PAYLOAD_STRUCTURE,
         dialogFields: createDefaultFields(),
         payloadFields: createDefaultFields(),
         payloadKeyNames: createDefaultPayloadKeyNames(),
@@ -106,6 +108,7 @@ function createDefaultFeedback() {
         commentMaxLength: 500,
         dialogTimestampFormat: DEFAULT_DIALOG_FORMAT,
         payloadTimestampFormat: DEFAULT_PAYLOAD_FORMAT,
+        payloadStructure: DEFAULT_PAYLOAD_STRUCTURE,
         dialogFields: createDefaultFields(),
         payloadFields: createDefaultFields(),
         payloadKeyNames: createDefaultPayloadKeyNames(),

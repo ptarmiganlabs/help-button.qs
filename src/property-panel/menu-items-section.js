@@ -8,6 +8,7 @@
 
 import { toPickerObj } from '../util/color';
 import { DEFAULT_MENU_ITEM_MERGE_MODE } from '../util/menu-item-merge';
+import { DEFAULT_PAYLOAD_STRUCTURE, PAYLOAD_STRUCTURE_OPTIONS } from '../util/payload-structure';
 import {
     TIMESTAMP_FORMAT_OPTIONS,
     DEFAULT_DIALOG_FORMAT,
@@ -254,6 +255,14 @@ const menuItemsSection = {
                                     component: 'dropdown',
                                     defaultValue: DEFAULT_PAYLOAD_FORMAT,
                                     options: TIMESTAMP_FORMAT_OPTIONS,
+                                },
+                                brPayloadStructure: {
+                                    ref: 'bugReport.payloadStructure',
+                                    label: 'Payload structure',
+                                    type: 'string',
+                                    component: 'dropdown',
+                                    defaultValue: DEFAULT_PAYLOAD_STRUCTURE,
+                                    options: PAYLOAD_STRUCTURE_OPTIONS,
                                 },
                                 brShowPayloadButton: {
                                     ref: 'bugReport.showPayloadButton',
@@ -897,6 +906,14 @@ const menuItemsSection = {
                                     component: 'dropdown',
                                     defaultValue: DEFAULT_PAYLOAD_FORMAT,
                                     options: TIMESTAMP_FORMAT_OPTIONS,
+                                },
+                                feedbackPayloadStructure: {
+                                    ref: 'feedback.payloadStructure',
+                                    label: 'Payload structure',
+                                    type: 'string',
+                                    component: 'dropdown',
+                                    defaultValue: DEFAULT_PAYLOAD_STRUCTURE,
+                                    options: PAYLOAD_STRUCTURE_OPTIONS,
                                 },
                                 feedbackShowPayloadButton: {
                                     ref: 'feedback.showPayloadButton',

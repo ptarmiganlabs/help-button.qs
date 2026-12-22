@@ -153,6 +153,7 @@ When configuring the **Menu Items** in the Property Panel, you can add multiple 
     - Supports three authentication strategies: `None`, `Authorization header` (Bearer token), and `Custom headers`.
     - Each context field has independent **"Show in Dialog"** and **"Include in Payload"** toggles.
     - Timestamps are independently configurable for the dialog display and the webhook payload (e.g. ISO8601Z, ISO8601, MM/DD/YYYY, etc.).
+    - The payload can be **nested** or **flat**, to suit receivers such as database APIs.
 
 3. **Feedback Dialog (`feedback`)**:
     - Opens a modal dialog where users can rate the current app (1–5 stars) and/or leave a free-text comment.
@@ -357,6 +358,27 @@ The resulting payload `context` object would then look like:
 
 > **Backward compatible:** If you don't change any key names, the payload is identical to previous versions.
 
+## Flat Payload
+
+By default, the context fields are sent inside a nested `context` object. Some receivers can't take that, such as a database API that expects one value per column. For those, set **Payload structure** to **Flat** in the property panel. Every value is then sent at the top level:
+
+```json
+{
+    "username": "John Doe",
+    "appid": "df68e14d-...",
+    "sheetid": "850cffb0-...",
+    "created_at": "2026-03-08T12:00:00Z",
+    "description": "The filter panel does not close after selecting a value.",
+    "severity": "high"
+}
+```
+
+- The context fields use their payload key names, so you can match them to your column names.
+- The timestamp is sent once, under its payload key name, and only if its **"Include in Payload"** toggle is On.
+- `description`, `severity`, `rating` and `comment` can't be renamed. Don't use those as key names for context fields, because the user's own value then replaces the field.
+
+The setting applies independently to **Bug Report** and **Feedback** menu items.
+
 ## Bug Report Configuration
 
 The bug report dialog supports these property panel settings:
@@ -371,6 +393,7 @@ The bug report dialog supports these property panel settings:
 | Max description length              | number   | `1000`                                                                 | Maximum characters allowed in the description (shown as a live counter) |
 | Dialog timestamp format             | dropdown | `YYYY-MM-DD HH:mm:ss`                                                  | Format for the timestamp shown in the bug report dialog                 |
 | Payload timestamp format            | dropdown | `ISO8601Z`                                                             | Format for the timestamp in the webhook JSON payload                    |
+| Payload structure                   | dropdown | `Nested`                                                               | `Nested` or `Flat`, see [Flat Payload](#flat-payload)                   |
 | Context fields — Show in Dialog     | toggles  | On: `userName`, `platform`, `appId`, `sheetId`, `urlPath`, `timestamp` | Per-field toggles controlling which fields appear in the dialog         |
 | Context fields — Include in Payload | toggles  | On: `userName`, `platform`, `appId`, `sheetId`, `urlPath`, `timestamp` | Per-field toggles controlling which fields are sent to the webhook      |
 | Dialog title                        | string   | _(auto-translated)_                                                    | Custom dialog title (leave empty for auto-translation)                  |
@@ -416,6 +439,7 @@ The feedback dialog supports these property panel settings:
 | Max comment length                  | number   | `500`                                                                  | Maximum characters allowed in the comment (shown as a live counter) |
 | Dialog timestamp format             | dropdown | `YYYY-MM-DD HH:mm:ss`                                                  | Format for the timestamp shown in the feedback dialog               |
 | Payload timestamp format            | dropdown | `ISO8601Z`                                                             | Format for the timestamp in the webhook JSON payload                |
+| Payload structure                   | dropdown | `Nested`                                                               | `Nested` or `Flat`, see [Flat Payload](#flat-payload)               |
 | Context fields — Show in Dialog     | toggles  | On: `userName`, `platform`, `appId`, `sheetId`, `urlPath`, `timestamp` | Per-field toggles controlling which fields appear in the dialog     |
 | Context fields — Include in Payload | toggles  | On: `userName`, `platform`, `appId`, `sheetId`, `urlPath`, `timestamp` | Per-field toggles controlling which fields are sent to the webhook  |
 | Dialog title                        | string   | _(auto-translated)_                                                    | Custom dialog title (leave empty for auto-translation)              |

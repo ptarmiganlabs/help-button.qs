@@ -157,6 +157,19 @@ function hasCustomKeyNames(context) {
     return Object.keys(context).some((k) => !DEFAULT_CONTEXT_KEYS.has(k));
 }
 
+/**
+ * Get the context fields of a payload in either structure. A nested payload has
+ * them in `context`. A flat one has them next to the report's own values.
+ *
+ * @param {object} payload - The request body.
+ * @param {string[]} ownKeys - Keys of the report's own values, e.g. `description`.
+ * @returns {*} The context fields by key name, or `context` as it was sent.
+ */
+function getContext(payload, ownKeys) {
+    if ('context' in payload) return payload.context;
+    return Object.fromEntries(Object.entries(payload).filter(([key]) => !ownKeys.includes(key)));
+}
+
 // ---------------------------------------------------------------------------
 // HTML helpers — build a dashboard page from stored entries
 // ---------------------------------------------------------------------------
@@ -186,16 +199,22 @@ function renderContextTable(context) {
     return html;
 }
 
+/**
+ * Show a rating as five stars, e.g. ★★★★☆ for 4. They are cut from a fixed
+ * string, so a request can never decide how long the text gets.
+ *
+ * @param {number} rating - A whole number from 1 to 5.
+ * @returns {string} The stars.
+ */
+function starText(rating) {
+    return '★★★★★☆☆☆☆☆'.slice(5 - rating, 10 - rating);
+}
+
 function renderStars(rating) {
     if (typeof rating !== 'number' || !Number.isFinite(rating)) return '';
     const safeRating = Math.floor(rating);
     if (safeRating < 1 || safeRating > 5) return '';
-    return (
-        '<span class="stars">' +
-        '★'.repeat(safeRating) +
-        '☆'.repeat(5 - safeRating) +
-        ` (${safeRating}/5)</span>`
-    );
+    return `<span class="stars">${starText(safeRating)} (${safeRating}/5)</span>`;
 }
 
 function renderAuthHtml(auth) {
@@ -518,15 +537,18 @@ app.get('/api/stream', (req, res) => {
  * Bug report endpoint.
  * POST /api/bug-reports
  *
- * Accepts any JSON payload with { timestamp, context, description }.
+ * Accepts any JSON payload with { timestamp, context, description }, or a flat
+ * one with { description } and the context fields at the top level.
  * Context fields are displayed adaptively — whatever is sent is shown.
  */
 app.post('/api/bug-reports', (req, res) => {
-    const { timestamp, context, description, severity } = req.body;
+    const { timestamp, description, severity } = req.body;
+    const context = getContext(req.body, ['description', 'severity']);
 
     // --- Validation ---
     const errors = [];
-    if (!timestamp) errors.push('Missing required field: timestamp');
+    // A flat payload may leave the timestamp out, or have it under another name.
+    if (!timestamp && 'context' in req.body) errors.push('Missing required field: timestamp');
     if (!context || typeof context !== 'object') errors.push('Missing or invalid field: context');
     if (!description || typeof description !== 'string' || description.trim().length === 0) {
         errors.push('Missing or empty field: description');
@@ -561,7 +583,7 @@ app.post('/api/bug-reports', (req, res) => {
     const severityIcons = { low: '🟢', medium: '🟡', high: '🔴' };
 
     logger.info('─'.repeat(72));
-    logger.info(`BUG REPORT received at ${timestamp}`);
+    logger.info(`BUG REPORT received at ${timestamp || entry.receivedAt}`);
     logger.info(`                Auth: ${entry.auth.type} (${entry.auth.details || 'no details'})`);
     logger.info(formatContextFields(context));
     if (severity) {
@@ -591,15 +613,18 @@ app.post('/api/bug-reports', (req, res) => {
  * User feedback endpoint.
  * POST /api/feedback
  *
- * Accepts any JSON payload with { timestamp, context, rating?, comment? }.
+ * Accepts any JSON payload with { timestamp, context, rating?, comment? }, or a
+ * flat one with { rating?, comment? } and the context fields at the top level.
  * Context fields are displayed adaptively — whatever is sent is shown.
  */
 app.post('/api/feedback', (req, res) => {
-    const { timestamp, context, rating, comment } = req.body;
+    const { timestamp, rating, comment } = req.body;
+    const context = getContext(req.body, ['rating', 'comment']);
 
     // --- Validation ---
     const errors = [];
-    if (!timestamp) errors.push('Missing required field: timestamp');
+    // A flat payload may leave the timestamp out, or have it under another name.
+    if (!timestamp && 'context' in req.body) errors.push('Missing required field: timestamp');
     if (!context || typeof context !== 'object') errors.push('Missing or invalid field: context');
 
     // At least one of rating or comment must be provided
@@ -646,13 +671,11 @@ app.post('/api/feedback', (req, res) => {
         : '(no comment)';
 
     logger.info('─'.repeat(72));
-    logger.info(`FEEDBACK received at ${timestamp}`);
+    logger.info(`FEEDBACK received at ${timestamp || entry.receivedAt}`);
     logger.info(`                Auth: ${entry.auth.type} (${entry.auth.details || 'no details'})`);
     logger.info(formatContextFields(context));
     if (hasRating) {
-        logger.info(
-            `                Rating: ${'★'.repeat(safeRating)}${'☆'.repeat(5 - safeRating)} (${safeRating}/5)`
-        );
+        logger.info(`                Rating: ${starText(safeRating)} (${safeRating}/5)`);
     }
     logger.info(`               Comment: ${commentExcerpt}`);
     logger.info('─'.repeat(72));

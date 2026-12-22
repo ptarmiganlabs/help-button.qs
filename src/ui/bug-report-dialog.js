@@ -20,6 +20,7 @@ import {
     DEFAULT_PAYLOAD_FORMAT,
 } from '../util/timestamp-formats';
 import { normalizeAuthStrategy } from '../util/auth-strategy';
+import { arrangePayload } from '../util/payload-structure';
 import { setJsonContentType } from '../util/request-headers';
 import { createTabbedMarkdownEditor } from './markdown-toolbar';
 import { showPayloadViewer } from './payload-viewer';
@@ -82,6 +83,7 @@ const FIELD_ORDER = [
  * @property {string} [authHeaderValue] - Custom header value (for 'header' strategy).
  * @property {object} [customHeaders] - Additional headers (for 'custom' strategy).
  * @property {string[]} [collectFields] - Context fields to collect and display.
+ * @property {string} [payloadStructure] - 'nested' (default) or 'flat'.
  * @property {object} [dialogStrings] - Overrides for dialog text strings.
  * @property {object} [popupStyle] - Style properties for the dialog.
  */
@@ -867,15 +869,14 @@ function buildPayload(
         payloadContext[tsKey] = formatTimestamp(now, timestampFormat);
     }
 
-    const payload = {
-        timestamp: formatTimestamp(now, timestampFormat),
-        context: payloadContext,
-        description: description,
-    };
-
+    const entered = { description };
     if (selectedSeverity) {
-        payload.severity = selectedSeverity;
+        entered.severity = selectedSeverity;
     }
 
-    return payload;
+    return arrangePayload(config.payloadStructure, {
+        timestamp: formatTimestamp(now, timestampFormat),
+        context: payloadContext,
+        entered,
+    });
 }
