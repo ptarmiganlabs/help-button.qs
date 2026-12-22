@@ -199,16 +199,22 @@ function renderContextTable(context) {
     return html;
 }
 
+/**
+ * Show a rating as five stars, e.g. ★★★★☆ for 4. They are cut from a fixed
+ * string, so a request can never decide how long the text gets.
+ *
+ * @param {number} rating - A whole number from 1 to 5.
+ * @returns {string} The stars.
+ */
+function starText(rating) {
+    return '★★★★★☆☆☆☆☆'.slice(5 - rating, 10 - rating);
+}
+
 function renderStars(rating) {
     if (typeof rating !== 'number' || !Number.isFinite(rating)) return '';
     const safeRating = Math.floor(rating);
     if (safeRating < 1 || safeRating > 5) return '';
-    return (
-        '<span class="stars">' +
-        '★'.repeat(safeRating) +
-        '☆'.repeat(5 - safeRating) +
-        ` (${safeRating}/5)</span>`
-    );
+    return `<span class="stars">${starText(safeRating)} (${safeRating}/5)</span>`;
 }
 
 function renderAuthHtml(auth) {
@@ -669,9 +675,7 @@ app.post('/api/feedback', (req, res) => {
     logger.info(`                Auth: ${entry.auth.type} (${entry.auth.details || 'no details'})`);
     logger.info(formatContextFields(context));
     if (hasRating) {
-        logger.info(
-            `                Rating: ${'★'.repeat(safeRating)}${'☆'.repeat(5 - safeRating)} (${safeRating}/5)`
-        );
+        logger.info(`                Rating: ${starText(safeRating)} (${safeRating}/5)`);
     }
     logger.info(`               Comment: ${commentExcerpt}`);
     logger.info('─'.repeat(72));
