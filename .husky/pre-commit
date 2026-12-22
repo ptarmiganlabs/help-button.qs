@@ -2,7 +2,11 @@
 # terminal, as a yes, so without it a commit from a worktree without node_modules would
 # download whatever lint-staged the registry served that day. Now it fails and names
 # the missing package: run `npm ci` in that worktree.
-npx --no-install lint-staged
+#
+# --no-stash: lint-staged otherwise keeps a backup in git's stash, which all worktrees
+# share, and removes it by its position. A session elsewhere that stashes in that moment
+# would lose its entry instead. What is not staged is still put back after a failure.
+npx --no-install lint-staged --no-stash
 
 # Secret scan of what is staged. gitleaks is a standalone binary (brew install gitleaks),
 # not an npm dependency, so it cannot be guaranteed on every clone: warn rather than
