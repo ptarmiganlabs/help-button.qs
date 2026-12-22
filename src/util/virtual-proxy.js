@@ -13,8 +13,12 @@
  * The part of the path before the first folder that Sense serves apps from:
  * `/sense/` is the client, `/single/` a single object or sheet, and
  * `/extensions/` a mashup.
+ *
+ * No folder in the prefix may be empty. A path like `//other.host/sense/app/…`
+ * would otherwise give the prefix `//other.host`, and the browser would send the
+ * request to that host.
  */
-const PREFIX_PATTERN = /^(.*?)\/(?:sense|single|extensions)(?:\/|$)/;
+const PREFIX_PATTERN = /^((?:\/[^/]+)*?)\/(?:sense|single|extensions)(?:\/|$)/;
 
 /**
  * Get the prefix of the virtual proxy that the page was opened through.

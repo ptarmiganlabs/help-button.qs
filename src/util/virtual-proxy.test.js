@@ -33,6 +33,12 @@ describe('getVirtualProxyPrefix', () => {
         openAt(path);
         expect(getVirtualProxyPrefix()).toBe(prefix);
     });
+
+    it('never gives a prefix that points to another host', () => {
+        openAt(window.location.origin + '//other.host' + APP);
+        expect(window.location.pathname).toBe('//other.host' + APP);
+        expect(getVirtualProxyPrefix()).toBe('');
+    });
 });
 
 describe('requests to the Sense server', () => {
