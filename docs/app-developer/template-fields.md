@@ -44,7 +44,7 @@ https://help.example.com/apps/4634fbc8-65eb-4aff-a686-34e75326e534/sheets/b8f5e2
 
 #### Client Managed
 
-- **User directory** and **user ID** are fetched once at startup from the Qlik Sense proxy API (`GET /qps/user`) and cached for the session. This means they are available instantly when a link is clicked — no loading delay.
+- **User directory** and **user ID** are fetched once at startup from the Qlik Sense proxy API (`GET /qps/user`) and cached for the session. This means they are available instantly when a link is clicked — no loading delay. If the app is opened through a virtual proxy with a prefix (`https://host/<prefix>/sense/app/…`), the request goes through that virtual proxy.
 - **App ID** and **sheet ID** are parsed from the browser's current URL at click time. Because Qlik Sense is a Single Page Application (SPA), the URL changes as the user navigates between apps and sheets, so these values are always current.
 
 #### Cloud

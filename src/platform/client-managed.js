@@ -7,6 +7,7 @@
 
 import logger from '../util/logger';
 import { fetchSenseVersionInfo } from '../util/product-info';
+import { currentUserUrl } from '../util/virtual-proxy';
 import { getSelectors } from './selectors';
 
 // ---------------------------------------------------------------------------
@@ -119,7 +120,7 @@ export async function getUserContext() {
     if (cachedUserContext) return cachedUserContext;
 
     try {
-        const resp = await fetch('/qps/user?targetUri=' + encodeURIComponent(window.location.href));
+        const resp = await fetch(currentUserUrl());
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const data = await resp.json();
         cachedUserContext = {
