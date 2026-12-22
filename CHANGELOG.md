@@ -1,5 +1,23 @@
 # Changelog
 
+## [3.4.0](https://github.com/ptarmiganlabs/help-button.qs/compare/helpbutton-qs-v3.3.2...helpbutton-qs-v3.4.0) (2026-12-22)
+
+
+### Features
+
+* add a flat payload structure for bug reports and feedback ([33d6a28](https://github.com/ptarmiganlabs/help-button.qs/commit/33d6a28d59a413217af9b88f10918554ff55486a))
+* let the demo server receive flat payloads ([61ff0f2](https://github.com/ptarmiganlabs/help-button.qs/commit/61ff0f2c154bbc0af865ae1eee6ec03a4fb207e9))
+
+
+### Miscellaneous
+
+* **deps-dev:** bump es-toolkit from 1.47.0 to 1.54.0 ([7948ddd](https://github.com/ptarmiganlabs/help-button.qs/commit/7948ddd47cf548e3d957fc43def144eb43180160))
+
+
+### Refactoring
+
+* cut the demo server's rating stars from a fixed string ([01a17bd](https://github.com/ptarmiganlabs/help-button.qs/commit/01a17bd06f81848d0516e339e793525e8faeb0a0))
+
 ## [3.3.2](https://github.com/ptarmiganlabs/help-button.qs/compare/helpbutton-qs-v3.3.1...helpbutton-qs-v3.3.2) (2026-12-22)
 
 
