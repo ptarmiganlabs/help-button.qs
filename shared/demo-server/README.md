@@ -32,6 +32,7 @@ The server also provides a dashboard showing what bug reports and feedback have 
         - [Dashboard live updates](#dashboard-live-updates)
     - [Example Console Output](#example-console-output)
         - [Custom Payload Key Names](#custom-payload-key-names)
+        - [Flat Payloads](#flat-payloads)
     - [Troubleshooting](#troubleshooting)
         - ["Mixed Content" — browser silently blocks the request](#mixed-content--browser-silently-blocks-the-request)
         - ["NET::ERR_CERT_AUTHORITY_INVALID" or similar](#neterr_cert_authority_invalid-or-similar)
@@ -477,6 +478,10 @@ Example output when custom keys are detected:
 ```
 
 When all keys use the default camelCase names, the full payload is only logged at `verbose` level (the default behaviour).
+
+### Flat Payloads
+
+The server also accepts payloads sent with **Payload structure** set to **Flat** in the property panel. They have no `context` object, so the server shows every value except `description`, `severity`, `rating` and `comment` as a context field. The timestamp is optional in a flat payload.
 
 ---
 
