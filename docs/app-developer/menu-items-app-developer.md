@@ -363,6 +363,7 @@ Important notes:
 | **Dialog title override**                      | Empty                  | Overrides the global bug-report title when set            |
 | **Dialog timestamp format**                    | Default dialog format  | Used for timestamp shown in the dialog                    |
 | **Payload timestamp format**                   | Default payload format | Used for timestamp sent in the payload                    |
+| **Payload structure**                          | Nested                 | Nested or flat JSON, see [Flat payload](#flat-payload)    |
 | **Show 'Show payload' button**                 | Off                    | Opens a payload preview with the resolved URL and headers |
 
 Notes:
@@ -448,6 +449,29 @@ Notes:
 - The root `timestamp` is always included.
 - The nested `context.timestamp` can use a different key name and a different format.
 
+### Flat payload
+
+Set **Payload structure** to **Flat** when the receiver can't take a nested object, for example a database API that expects one value per column. There is then no `context` object, and every value is at the top level:
+
+```json
+{
+    "user_name": "Alex Martin",
+    "qlik_app_id": "d6e7f080-ebe6-4bd1-a35d-bd8d2354fc48",
+    "created_at": "2026-05-26T13:45:12Z",
+    "description": "The export button is disabled after changing Country.",
+    "severity": "high"
+}
+```
+
+Notes:
+
+- The context fields use their payload key names.
+- There is no separate root `timestamp`. The timestamp field is sent once, under its payload key name, and only if it is included in the payload.
+- `description`, `severity`, `rating` and `comment` can't be renamed. Don't use those as key names for context fields, because the user's own value then replaces the field.
+- The receiver has to accept missing values: `severity`, `rating` and `comment` are only sent when the user filled them in.
+
+Feedback items have the same setting, and it works the same way.
+
 ### Feedback dialog string precedence
 
 The menu-item panel exposes a **Dialog title override** for bug report items. At runtime:
@@ -476,15 +500,16 @@ The webhook URL also supports the same template fields described earlier.
 
 ### Dialog options
 
-| Setting                          | Default                | Behavior                                              |
-| -------------------------------- | ---------------------- | ----------------------------------------------------- |
-| **Show star rating (1-5)**       | On                     | Displays a 1-5 star rating control                    |
-| **Show free-text comment field** | On                     | Displays a comment field                              |
-| **Max comment length**           | 500                    | Character limit for the comment field                 |
-| **Dialog title override**        | Empty                  | Overrides the global feedback title                   |
-| **Dialog timestamp format**      | Default dialog format  | Affects the dialog-only timestamp                     |
-| **Payload timestamp format**     | Default payload format | Affects the sent timestamp                            |
-| **Show 'Show payload' button**   | Off                    | Opens a preview of payload, headers, and resolved URL |
+| Setting                          | Default                | Behavior                                               |
+| -------------------------------- | ---------------------- | ------------------------------------------------------ |
+| **Show star rating (1-5)**       | On                     | Displays a 1-5 star rating control                     |
+| **Show free-text comment field** | On                     | Displays a comment field                               |
+| **Max comment length**           | 500                    | Character limit for the comment field                  |
+| **Dialog title override**        | Empty                  | Overrides the global feedback title                    |
+| **Dialog timestamp format**      | Default dialog format  | Affects the dialog-only timestamp                      |
+| **Payload timestamp format**     | Default payload format | Affects the sent timestamp                             |
+| **Payload structure**            | Nested                 | Nested or flat JSON, see [Flat payload](#flat-payload) |
+| **Show 'Show payload' button**   | Off                    | Opens a preview of payload, headers, and resolved URL  |
 
 Submit behavior is different from bug reports:
 

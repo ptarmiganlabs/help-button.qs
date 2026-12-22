@@ -22,6 +22,7 @@ import {
     DEFAULT_PAYLOAD_FORMAT,
 } from '../util/timestamp-formats';
 import { normalizeAuthStrategy } from '../util/auth-strategy';
+import { arrangePayload } from '../util/payload-structure';
 import { setJsonContentType } from '../util/request-headers';
 import { createTabbedMarkdownEditor } from './markdown-toolbar';
 import { showPayloadViewer } from './payload-viewer';
@@ -87,6 +88,7 @@ const PAIRED_FIELDS = {
  * @property {boolean} [enableComment] - Whether to show the free-text comment field.
  * @property {number} [commentMaxLength] - Max characters for the comment field.
  * @property {string[]} [collectFields] - Context fields to collect.
+ * @property {string} [payloadStructure] - 'nested' (default) or 'flat'.
  * @property {object} [dialogStrings] - Overrides for dialog text strings.
  */
 
@@ -858,17 +860,17 @@ function buildPayload(context, config, payloadFields, rating, comment, timestamp
         payloadContext[tsKey] = formatTimestamp(now, timestampFormat);
     }
 
-    const payload = {
-        timestamp: formatTimestamp(now, timestampFormat),
-        context: payloadContext,
-    };
-
+    const entered = {};
     if (rating > 0) {
-        payload.rating = rating;
+        entered.rating = rating;
     }
     if (comment) {
-        payload.comment = comment;
+        entered.comment = comment;
     }
 
-    return payload;
+    return arrangePayload(config.payloadStructure, {
+        timestamp: formatTimestamp(now, timestampFormat),
+        context: payloadContext,
+        entered,
+    });
 }

@@ -236,6 +236,7 @@ flowchart TD
 | Dialog title override (overrides global)   | `bugReport.dialogStrings.title`    | String         | `""`                  | `action = bugReport`                                       | Supports expressions. Max 128 chars.                            |
 | Dialog timestamp format                    | `bugReport.dialogTimestampFormat`  | Dropdown       | `YYYY-MM-DD HH:mm:ss` | `action = bugReport`                                       | Uses the shared timestamp format option list.                   |
 | Payload timestamp format                   | `bugReport.payloadTimestampFormat` | Dropdown       | `ISO8601Z`            | `action = bugReport`                                       | Uses the shared timestamp format option list.                   |
+| Payload structure                          | `bugReport.payloadStructure`       | Dropdown       | `nested`              | `action = bugReport`                                       | Options: `nested`, `flat`.                                      |
 | Show 'Show payload' button                 | `bugReport.showPayloadButton`      | Boolean switch | `false`               | `action = bugReport`                                       | Exposes payload preview in the dialog.                          |
 
 ### Bug Report dialog field toggles
@@ -298,6 +299,7 @@ All include toggles above are Boolean switches and are shown whenever `action = 
 | Dialog title override (overrides global) | `feedback.dialogStrings.title`    | String         | `""`                  | `action = feedback`                                        | Supports expressions. Max 128 chars.                            |
 | Dialog timestamp format                  | `feedback.dialogTimestampFormat`  | Dropdown       | `YYYY-MM-DD HH:mm:ss` | `action = feedback`                                        | Uses the shared timestamp format option list.                   |
 | Payload timestamp format                 | `feedback.payloadTimestampFormat` | Dropdown       | `ISO8601Z`            | `action = feedback`                                        | Uses the shared timestamp format option list.                   |
+| Payload structure                        | `feedback.payloadStructure`       | Dropdown       | `nested`              | `action = feedback`                                        | Options: `nested`, `flat`.                                      |
 | Show 'Show payload' button               | `feedback.showPayloadButton`      | Boolean switch | `false`               | `action = feedback`                                        | Exposes payload preview in the dialog.                          |
 
 ### Feedback dialog field toggles
