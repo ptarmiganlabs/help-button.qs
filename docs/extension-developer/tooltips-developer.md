@@ -293,12 +293,13 @@ User selects preset
 User adds a new tooltip (after preset was applied)
     → Qlik property panel creates item with hardcoded defaultValue colors
     → Supernova re-renders with updated layout
-    → useEffect in index.js detects items where _themedPreset !== current preset
+    → In edit mode, useEffect in index.js detects items where _themedPreset !== current preset
         → model.getProperties() → applyPresetToNewTooltips(props) → model.setProperties(props)
             → writes active preset colors + stamps _themedPreset
             → persisted via engine API
 
 Extension renders in analysis mode
+    → withThemedTooltips(layout)  →  a themed copy if an item lacks the preset, nothing is saved
     → injectTooltips(layout, adapter, platform)
         → mountTooltipIcon(item, targetEl, index)
             → resolveColor(item.iconColor, '#ffffff')  →  icon SVG fill
@@ -309,7 +310,11 @@ Extension renders in analysis mode
 
 ### applyPresetToNewTooltips()
 
-Exported from `presets.js`, this function is called from a `useEffect` in `index.js` that watches the layout for unthemed tooltip items. When the Supernova re-renders (e.g. after a new tooltip is added), the effect detects items where `_themedPreset !== layout.themePreset`, fetches the live properties via `model.getProperties()`, applies the preset defaults, and persists via `model.setProperties()`. This ensures newly added tooltips inherit the active theme's colors.
+Exported from `presets.js`, this function is called from a `useEffect` in `index.js` that, in edit mode, watches the layout for unthemed tooltip items. When the Supernova re-renders (e.g. after a new tooltip is added), the effect detects items where `_themedPreset !== layout.themePreset`, fetches the live properties via `model.getProperties()`, applies the preset defaults, and persists via `model.setProperties()`. This ensures newly added tooltips inherit the active theme's colors.
+
+### withThemedTooltips()
+
+Tooltips can also be written without the property panel, for example through the engine API, and then lack `_themedPreset`. Analysis mode must not save anything: a viewer of a published app may not change objects, and Sense shows "Access is denied" if the extension tries. So in analysis mode, `index.js` passes the layout through `withThemedTooltips(layout)`, which gives such tooltips the preset's colors in a copy that is only used for display. They are saved with those colors the next time the sheet is opened in edit mode.
 
 ### resolveColor()
 
