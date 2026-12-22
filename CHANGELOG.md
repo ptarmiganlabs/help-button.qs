@@ -1,5 +1,29 @@
 # Changelog
 
+## [3.3.1](https://github.com/ptarmiganlabs/help-button.qs/compare/helpbutton-qs-v3.3.0...helpbutton-qs-v3.3.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* read the user and the Sense version through the page's virtual proxy ([2bea433](https://github.com/ptarmiganlabs/help-button.qs/commit/2bea433e13abe0195157e15e3ac26846cad32075)), closes [#266](https://github.com/ptarmiganlabs/help-button.qs/issues/266)
+* save nothing in analysis mode when a tooltip lacks the theme preset ([27d419a](https://github.com/ptarmiganlabs/help-button.qs/commit/27d419a081b0741e51f8b4fa2b9be1be4b28b606)), closes [#267](https://github.com/ptarmiganlabs/help-button.qs/issues/267)
+
+
+### Miscellaneous
+
+* **deps-dev:** bump lint-staged from 17.6.0 to 17.7.0 ([16464fb](https://github.com/ptarmiganlabs/help-button.qs/commit/16464fbbd4a240b27a1fc48eca3faf2fc1d001b8))
+* **deps-dev:** bump the nebula group across 1 directory with 4 updates ([731a0d6](https://github.com/ptarmiganlabs/help-button.qs/commit/731a0d6c78414ce93c6be4cd36823425e673636a))
+* **deps-dev:** bump vitest from 5.1.0 to 5.1.2 ([3369295](https://github.com/ptarmiganlabs/help-button.qs/commit/33692957a43da354a48f9b1c07b14b888a164abc))
+* **deps:** bump actions/setup-node from 7.1.0 to 7.2.0 ([85aeb4a](https://github.com/ptarmiganlabs/help-button.qs/commit/85aeb4a80e1d32e90ef323d11c9f595fcbb005db))
+* **deps:** bump crazy-max/ghaction-virustotal from 5.0.0 to 5.1.0 ([70b015e](https://github.com/ptarmiganlabs/help-button.qs/commit/70b015efb33cb30afb5038e5aa60fdcd88a70f56))
+* **deps:** bump googleapis/release-please-action from 5.0.0 to 5.0.2 ([a1ff763](https://github.com/ptarmiganlabs/help-button.qs/commit/a1ff763fabca0b17324c0afa86b359dd8631f933))
+* **deps:** bump the codeql-action group with 4 updates ([52158e7](https://github.com/ptarmiganlabs/help-button.qs/commit/52158e7c1a19b1153b2bad9fd0ca4b29f599c8c8))
+
+
+### Refactoring
+
+* accept no empty folder in the virtual proxy prefix ([4b019d8](https://github.com/ptarmiganlabs/help-button.qs/commit/4b019d856dcf222bf251d89c510d69fd0f37123e))
+
 ## [3.3.0](https://github.com/ptarmiganlabs/help-button.qs/compare/helpbutton-qs-v3.2.1...helpbutton-qs-v3.3.0) (2026-12-10)
 
 
