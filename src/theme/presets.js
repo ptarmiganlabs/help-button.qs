@@ -399,3 +399,20 @@ export function applyPresetToNewTooltips(data) {
     });
     return changed;
 }
+
+/**
+ * Get a layout whose tooltips all have the active preset's colors, for display.
+ *
+ * Works like {@link applyPresetToNewTooltips}, but on a copy: neither the layout
+ * nor the saved properties change. Use it where nothing may be saved, which is
+ * always the case in analysis mode.
+ *
+ * @param {object} layout - Extension layout. Not modified.
+ * @returns {object} A themed copy, or `layout` itself when no tooltip needs theming.
+ */
+export function withThemedTooltips(layout) {
+    if (!Array.isArray(layout.tooltips)) return layout;
+
+    const themed = { ...layout, tooltips: layout.tooltips.map((item) => ({ ...item })) };
+    return applyPresetToNewTooltips(themed) ? themed : layout;
+}

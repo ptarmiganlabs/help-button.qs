@@ -29,7 +29,7 @@ import { makeSvg } from './ui/icons';
 import { fetchTemplateContext } from './util/template-fields';
 import { resolveText, setForceLocale } from './i18n/index';
 import { escapeHtml } from './util/template-fields';
-import { applyPresetToNewTooltips } from './theme/presets';
+import { applyPresetToNewTooltips, withThemedTooltips } from './theme/presets';
 import logger, { PACKAGE_VERSION, BUILD_DATE } from './util/logger';
 import { extensionState } from './util/extension-state';
 import './style.css';
@@ -82,7 +82,11 @@ export default function supernova(galaxy) {
             // The array-level `change` handler in the property panel does not
             // fire on item addition, so we detect unthemed items here and
             // persist the theme colors via the engine API.
+            // Only in edit mode: a viewer of a published app may not change
+            // objects, and Sense answers a save with "Access is denied".
+            // Analysis mode themes a copy of the layout instead, see below.
             useEffect(() => {
+                if (!isEditMode) return;
                 if (!model || !layout.themePreset) return;
                 if (!layout.tooltips || !layout.tooltips.length) return;
 
@@ -103,7 +107,7 @@ export default function supernova(galaxy) {
                         logger.warn('Could not apply theme to new tooltips:', err);
                     }
                 })();
-            }, [model, layout]);
+            }, [model, layout, isEditMode]);
 
             // One-time async platform detection + adapter loading
             useEffect(() => {
@@ -209,8 +213,10 @@ export default function supernova(galaxy) {
                 // registerHelpConfig() handles updates via the config registry.
                 // watchForRemoval() handles re-injection after SPA navigation.
 
-                // Inject tooltip icons onto chart objects / CSS targets
-                registerTooltips(layout.qInfo.qId, layout, adapter, platform);
+                // Inject tooltip icons onto chart objects / CSS targets.
+                // Tooltips that were saved without the preset's colors get
+                // them here, for display only.
+                registerTooltips(layout.qInfo.qId, withThemedTooltips(layout), adapter, platform);
 
                 // --- Context menu & hover menu visibility overrides ---
                 const hideContextMenu = layout.widget?.hideContextMenu === true;
