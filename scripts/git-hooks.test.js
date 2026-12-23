@@ -66,6 +66,12 @@ describe('the pre-commit hook', () => {
         expect(hook).toMatch(/command -v gitleaks\b/);
         expect(hook).toMatch(/WARNING: gitleaks is not installed/);
     });
+
+    test('keeps lint-staged off the stash, which all worktrees share', () => {
+        // lint-staged removes its backup by position. A session in another worktree that stashes
+        // in that moment would lose its entry instead.
+        expect(hook).toMatch(/\blint-staged --no-stash\b/);
+    });
 });
 
 describe('installing the hooks', () => {
