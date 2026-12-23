@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.4.1](https://github.com/ptarmiganlabs/help-button.qs/compare/helpbutton-qs-v3.4.0...helpbutton-qs-v3.4.1) (2026-12-23)
+
+
+### Miscellaneous
+
+* keep lint-staged off the stash all worktrees share ([9a6a26e](https://github.com/ptarmiganlabs/help-button.qs/commit/9a6a26ece402344d4df639146ac78500a3b097e1))
+
+
+### Documentation
+
+* say who can read the webhook token, and how to allow a webhook on Qlik Cloud ([5d7951a](https://github.com/ptarmiganlabs/help-button.qs/commit/5d7951a641d1e5b63be091fa3fca587e96b318fc))
+
 ## [3.4.0](https://github.com/ptarmiganlabs/help-button.qs/compare/helpbutton-qs-v3.3.2...helpbutton-qs-v3.4.0) (2026-12-22)
 
 
